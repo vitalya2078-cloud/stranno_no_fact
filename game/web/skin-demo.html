@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Летопись троп — витрина оформления</title>
+<link rel="stylesheet" href="css/skin.css">
+<style>
+  body { margin: 0; padding: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin: 14px 0 28px; }
+  .demo-lane { width: 30%; height: 160px; display: grid; place-items: center; }
+  .lanes { display: flex; gap: 3%; justify-content: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  .controls .btn { font-size: .85rem; padding: .45em .9em; }
+  section { max-width: 760px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<section>
+  <h2>Карты (все фракции и редкости)</h2>
+  <div class="row" id="cards"></div>
+  <h2>Стол</h2>
+  <div class="hero" data-faction="kuzni"><div class="hero__portrait" style="background-image:url(art/hero_gorn.svg)"></div><div class="hero__hp">25</div><div class="hero__power is-ready"></div>
+    <div class="sparks" id="sparks"></div></div>
+  <div class="board__divider"></div>
+  <div class="lanes"><div class="lane demo-lane" id="l0"></div><div class="lane demo-lane is-target" id="l1"></div><div class="lane demo-lane" id="l2"></div></div>
+  <div class="board__divider"></div>
+  <h2>Анимации</h2>
+  <div class="controls" id="ctl"></div>
+  <h2>Рука</h2>
+  <div class="hand" id="hand"></div>
+  <h2>Рубашка</h2>
+  <div class="row"><div class="card is-back"></div></div>
+</section>
+<div class="turn-banner" id="banner">Ваш ход</div>
+<script type="module">
+const { cards } = await (await fetch('content/cards.json')).json();
+const mk = (c, cls = '') => {
+  const d = document.createElement('div');
+  d.className = 'card ' + cls; d.dataset.faction = c.faction; d.dataset.type = c.type; d.dataset.rarity = c.rarity;
+  d.innerHTML = `<div class="card__art"><img src="art/${c.art}.svg" alt=""></div><div class="card__frame"></div>
+    <div class="card__cost">${c.cost}</div><div class="card__name">${c.name}</div>
+    <div class="card__text">${(c.kw || []).map(k => `<b>${k}</b>`).join(', ')}<span class="flavor">${c.flavor}</span></div>
+    ${c.type === 'unit' ? `<div class="card__atk">${c.atk}</div><div class="card__hp">${c.hp}</div>` : ''}${c.type === 'relic' ? `<div class="card__dur">${c.dur}</div>` : ''}`;
+  return d;
+};
+const show = ['pr_ratibor', 'in_ilvir', 'ku_vyplesk', 'nv_kurgan', 'ne_vityaz', 'pr_ladya', 'ku_zharptica'];
+for (const id of show) document.getElementById('cards').append(mk(cards.find(c => c.id === id)));
+const board = [mk(cards.find(c => c.id === 'pr_druzhinnik'), 'is-on-board has-ward is-ready'), mk(cards.find(c => c.id === 'in_velikan'), 'is-on-board has-guard is-frozen'), mk(cards.find(c => c.id === 'nv_upyr'), 'is-on-board')];
+board.forEach((b, i) => document.getElementById('l' + i).append(b));
+const sp = document.getElementById('sparks'); for (let i = 0; i < 7; i++) { const s = document.createElement('i'); s.className = 'spark' + (i < 4 ? ' is-full' : ''); sp.append(s); }
+const hand = document.getElementById('hand'); const hs = ['pr_ugli', 'ku_lisa', 'nv_voron', 'in_vyuga', 'ne_tur'];
+hs.forEach((id, i) => { const c = mk(cards.find(x => x.id === id), i === 1 ? 'is-playable' : ''); const m = (i - (hs.length - 1) / 2); c.style.setProperty('--fan-r', m * 6); c.style.setProperty('--fan-y', Math.abs(m) * 10); c.onclick = () => c.classList.toggle('is-selected'); hand.append(c); });
+const play = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); el.addEventListener('animationend', () => el.classList.remove(cls), { once: true }); };
+const actions = {
+  'Взять карту': () => play(hand.children[0], 'anim-draw'), 'Розыгрыш': () => play(board[0], 'anim-summon'),
+  'Удар': () => { board[0].style.setProperty('--dir', -1); play(board[0], 'anim-attack'); setTimeout(() => { play(board[1], 'anim-hit'); num(board[1], '−4', 'dmg'); }, 280); },
+  'Урон': () => { play(board[2], 'anim-hit'); num(board[2], '−2', 'dmg'); }, 'Лечение': () => { play(board[0], 'anim-heal'); num(board[0], '+3', 'heal'); },
+  'Усиление': () => { play(board[2], 'anim-buff'); play(board[2].querySelector('.card__atk'), 'anim-stat'); }, 'Мороз': () => play(board[2], 'anim-freeze'),
+  'Гибель': () => play(board[2], 'anim-death'), 'Сжечь': () => play(hand.children[4], 'anim-burn'), 'Заклинание': () => play(hand.children[0], 'anim-spell'),
+  'Искра': () => { const s = sp.children[4]; s.classList.add('is-full'); play(s, 'is-new'); }, 'Баннер хода': () => play(document.getElementById('banner'), 'is-shown'),
+};
+const num = (el, t, k) => { const r = el.getBoundingClientRect(); const n = document.createElement('div'); n.className = 'fx-num fx-num--' + k; n.textContent = t; n.style.left = (r.left + r.width / 2 + scrollX) + 'px'; n.style.top = (r.top + r.height / 2 + scrollY) + 'px'; document.body.append(n); n.addEventListener('animationend', () => n.remove()); };
+for (const [k, f] of Object.entries(actions)) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = k; b.onclick = f; document.getElementById('ctl').append(b); }
+</script>
+</body>
+</html>

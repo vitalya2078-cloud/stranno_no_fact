@@ -1,0 +1,240 @@
+/* ══════════════════════════════════════════════════════════════════════
+   «Хроники Эльтара: Летопись троп» — оформление (skin.css)
+   Подключается ПОСЛЕДНИМ, поверх css/app.css. Только вид и анимации, без логики.
+   Анимации — только transform/opacity/filter, чтобы держать 60 кадров на телефоне.
+   Договор классов (что ставит JS) — в конце файла и в game/web/css/SKIN.md.
+   ══════════════════════════════════════════════════════════════════════ */
+
+@font-face { font-family: 'Alegreya'; src: url('../fonts/Alegreya_400Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('../fonts/Alegreya_400Regular_Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('../fonts/Alegreya_700Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Alegreya SC'; src: url('../fonts/AlegreyaSC_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: swap; }
+
+:root {
+  --paper: #EFE3C8; --paper-2: #E4D3AE; --card-paper: #F4EAD2; --ink: #2B2118; --ink-soft: #55402A;
+  --red: #B8321F; --green: #3E7666; --ochre: #C9962E; --gold-hi: #F2D37A; --fire: #E0A13A; --ice: #DCE6EC; --bog: #8FA36A;
+  --f-prirechye: #3E7666; --f-inei: #4F7391; --f-kuzni: #B8321F; --f-nav: #4A3B57; --f-neutral: #6B5A45;
+  --ease-soft: cubic-bezier(.22, 1, .36, 1);       /* мягкий выход */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);  /* лёгкая пружина */
+  --ease-in: cubic-bezier(.55, 0, .75, .3);
+  --t-fast: 160ms; --t-mid: 320ms; --t-slow: 560ms;
+  --card-w: min(23vw, 112px);                       /* карта на столе; в руке масштабируется */
+  --font-text: 'Alegreya', Georgia, serif; --font-title: 'Alegreya SC', 'Alegreya', Georgia, serif;
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 1ms; --t-mid: 1ms; --t-slow: 1ms; } }
+
+/* ── Общее ── */
+html, body { background: var(--paper) url('../art/ui/table.svg') repeat; color: var(--ink); font-family: var(--font-text); -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, .title { font-family: var(--font-title); font-weight: 800; letter-spacing: .02em; }
+
+/* ── Кнопки ── */
+.btn {
+  font-family: var(--font-title); font-weight: 800; font-size: 1.05rem; color: var(--ink);
+  background: linear-gradient(#F7EED8, #E9D9B2); border: 2px solid var(--ink); border-radius: 10px;
+  padding: .7em 1.4em; box-shadow: 0 3px 0 var(--ink), inset 0 0 0 3px rgba(201,150,46,.35);
+  transition: transform var(--t-fast) var(--ease-soft), box-shadow var(--t-fast) var(--ease-soft), filter var(--t-fast);
+}
+.btn:active, .btn.is-pressed { transform: translateY(3px); box-shadow: 0 0 0 var(--ink), inset 0 0 0 3px rgba(201,150,46,.35); }
+.btn--primary { background: linear-gradient(#C8402B, var(--red)); color: var(--card-paper); box-shadow: 0 3px 0 var(--ink), inset 0 0 0 3px rgba(242,211,122,.5); }
+.btn[disabled], .btn.is-disabled { filter: grayscale(.8) opacity(.55); pointer-events: none; }
+.btn--end-turn.is-ready { animation: pulse-glow 1.6s var(--ease-soft) infinite; }
+
+/* ── Меню (заставка) ── */
+.menu { background: #2E3445 url('../art/ui/menu-bg.svg') center bottom / cover no-repeat; min-height: 100%; display: flex; flex-direction: column; align-items: center; }
+.menu__logo { margin-top: 12vh; text-align: center; color: var(--card-paper); text-shadow: 0 2px 0 var(--ink), 0 0 18px rgba(224,161,58,.45); }
+.menu__logo .menu__title { font-family: var(--font-title); font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1; display: block; }
+.menu__logo .menu__subtitle { font-family: var(--font-text); font-style: italic; font-size: clamp(1rem, 4.5vw, 1.4rem); color: var(--gold-hi); }
+.menu__buttons { margin-top: 6vh; display: flex; flex-direction: column; gap: 14px; width: min(78vw, 340px); }
+.menu__buttons .btn { width: 100%; animation: rise-in var(--t-slow) var(--ease-soft) both; }
+.menu__buttons .btn:nth-child(2) { animation-delay: 70ms; } .menu__buttons .btn:nth-child(3) { animation-delay: 140ms; } .menu__buttons .btn:nth-child(4) { animation-delay: 210ms; }
+
+/* ── Экраны: плавные переходы ── */
+.screen { will-change: opacity, transform; }
+.screen.is-entering { animation: screen-in var(--t-slow) var(--ease-soft) both; }
+.screen.is-leaving { animation: screen-out var(--t-mid) var(--ease-in) both; pointer-events: none; }
+
+/* ── Панели (настройки, лобби, итог) ── */
+.panel { background: var(--card-paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 0 0 6px var(--red), 0 0 0 8px var(--ink), 0 14px 30px rgba(43,33,24,.35); padding: 18px; }
+.panel h2 { color: var(--red); margin-top: 0; }
+input[type=range] { accent-color: var(--red); }
+
+/* ══ Стол ══ */
+.board { position: relative; background: transparent; }
+.board__divider { height: 20px; background: url('../art/ui/divider.svg') repeat-x center; opacity: .8; }
+.lane {
+  position: relative; border: 1.5px dashed rgba(43,33,24,.35); border-radius: 12px; background: rgba(255,250,235,.35);
+  transition: background var(--t-mid) var(--ease-soft), border-color var(--t-mid), box-shadow var(--t-mid) var(--ease-soft);
+}
+.lane.is-target { background: rgba(224,161,58,.18); border-color: var(--ochre); border-style: solid; box-shadow: 0 0 0 3px rgba(224,161,58,.35) inset; }
+.lane.is-blocked { background: rgba(184,50,31,.08); }
+.lane__relic { position: absolute; width: 38%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--ink); background: var(--card-paper) center / cover; box-shadow: 0 2px 0 var(--ink); }
+.lane__relic .relic__dur { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; background: url('../art/ui/dur.svg') center / contain no-repeat; font: 800 13px/30px var(--font-title); text-align: center; }
+
+/* ── Летописец (герой) ── */
+.hero { position: relative; display: flex; align-items: center; gap: 8px; }
+.hero__portrait { width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--fc, var(--ochre)), 0 3px 0 4px var(--ink); background: var(--paper) center / cover; overflow: hidden; }
+.hero__hp { font: 800 1.35rem/1 var(--font-title); color: var(--card-paper); background: url('../art/ui/hp.svg') center / contain no-repeat; width: 40px; height: 40px; display: grid; place-items: center; padding-bottom: 4px; }
+.hero__power { border-radius: 50%; width: 46px; height: 46px; border: 2px solid var(--ink); background: var(--card-paper); box-shadow: 0 2px 0 var(--ink); transition: transform var(--t-fast) var(--ease-spring), filter var(--t-fast); }
+.hero__power.is-ready { box-shadow: 0 2px 0 var(--ink), 0 0 0 3px var(--fire); animation: pulse-glow 2s ease-in-out infinite; }
+.hero__power.is-used { filter: grayscale(1) opacity(.5); }
+.hero.is-target .hero__portrait { box-shadow: 0 0 0 3px var(--red), 0 0 16px 4px rgba(184,50,31,.55); }
+.hero.is-low .hero__hp { animation: heartbeat 1.1s ease-in-out infinite; }
+.hero[data-faction=prirechye] { --fc: var(--f-prirechye); } .hero[data-faction=inei] { --fc: var(--f-inei); }
+.hero[data-faction=kuzni] { --fc: var(--f-kuzni); } .hero[data-faction=nav] { --fc: var(--f-nav); }
+
+/* ── Искры (ресурс) ── */
+.sparks { display: flex; gap: 2px; align-items: flex-end; }
+.spark { width: 16px; height: 20px; background: url('../art/ui/spark-off.svg') center / contain no-repeat; transition: transform var(--t-mid) var(--ease-spring); }
+.spark.is-full { background-image: url('../art/ui/spark-on.svg'); }
+.spark.is-new { animation: spark-pop var(--t-slow) var(--ease-spring) both; }
+.spark.is-spent { animation: spark-spend var(--t-mid) var(--ease-in) both; }
+.sparks__count { font: 800 1.1rem var(--font-title); margin-left: 6px; }
+
+/* ══ Карта ══
+   Разметка:
+   <div class="card" data-faction="prirechye" data-type="unit|spell|relic" data-rarity="1-4">
+     <div class="card__art"><img src="art/pr_ratibor.svg"></div>
+     <div class="card__frame"></div>
+     <div class="card__cost">3</div>
+     <div class="card__name">Ратибор Следопыт</div>
+     <div class="card__text">…</div>
+     <div class="card__atk">3</div><div class="card__hp">2</div>   (только unit)
+     <div class="card__dur">3</div>                                 (только relic)
+   </div>
+   Размер задаёт --card-w; всё внутри в процентах и em от него. */
+.card {
+  --fc: var(--f-neutral); --frame: url('../art/ui/frame-neutral.svg');
+  position: relative; width: var(--card-w); aspect-ratio: 250 / 350; font-size: calc(var(--card-w) / 12.5);
+  border-radius: 6%/4.3%; user-select: none; touch-action: none;
+  filter: drop-shadow(0 .25em .2em rgba(43,33,24,.35));
+  transform-origin: 50% 60%; will-change: transform;
+  transition: transform var(--t-mid) var(--ease-soft), filter var(--t-mid) var(--ease-soft), opacity var(--t-mid);
+}
+.card[data-faction=prirechye] { --fc: var(--f-prirechye); --frame: url('../art/ui/frame-prirechye.svg'); }
+.card[data-faction=inei]      { --fc: var(--f-inei);      --frame: url('../art/ui/frame-inei.svg'); }
+.card[data-faction=kuzni]     { --fc: var(--f-kuzni);     --frame: url('../art/ui/frame-kuzni.svg'); }
+.card[data-faction=nav]       { --fc: var(--f-nav);       --frame: url('../art/ui/frame-nav.svg'); }
+.card[data-rarity="4"][data-faction=prirechye] { --frame: url('../art/ui/frame-prirechye-gold.svg'); }
+.card[data-rarity="4"][data-faction=inei]      { --frame: url('../art/ui/frame-inei-gold.svg'); }
+.card[data-rarity="4"][data-faction=kuzni]     { --frame: url('../art/ui/frame-kuzni-gold.svg'); }
+.card[data-rarity="4"][data-faction=nav]       { --frame: url('../art/ui/frame-nav-gold.svg'); }
+.card[data-rarity="4"][data-faction=neutral]   { --frame: url('../art/ui/frame-neutral-gold.svg'); }
+.card__art { position: absolute; left: 7.2%; top: 11.43%; width: 85.6%; height: 44.57%; overflow: hidden; background: var(--paper-2); }
+.card__art img, .card__art svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card__frame { position: absolute; inset: 0; background: var(--frame) center / 100% 100% no-repeat; pointer-events: none; }
+.card__cost, .card__atk, .card__hp, .card__dur {
+  position: absolute; width: 22%; aspect-ratio: 1; display: grid; place-items: center;
+  font: 800 1.9em/1 var(--font-title); background: center / contain no-repeat; transition: transform var(--t-mid) var(--ease-spring), color var(--t-mid);
+}
+.card__cost { left: -2.4%; top: -1.7%; background-image: url('../art/ui/cost.svg'); color: var(--ink); padding-bottom: .05em; }
+.card__atk  { left: -1.6%; bottom: -1.4%; background-image: url('../art/ui/atk.svg'); color: var(--card-paper); }
+.card__hp   { right: -1.6%; bottom: -1.4%; background-image: url('../art/ui/hp.svg'); color: var(--card-paper); padding-bottom: .15em; }
+.card__dur  { right: -1.6%; bottom: -1.4%; background-image: url('../art/ui/dur.svg'); color: var(--ink); padding-top: .4em; }
+.card[data-type=spell] .card__atk, .card[data-type=spell] .card__hp, .card[data-type=relic] .card__atk, .card[data-type=relic] .card__hp { display: none; }
+.card__name {
+  position: absolute; left: 8%; right: 8%; top: 57.6%; height: 7.4%; display: grid; place-items: center; text-align: center;
+  font: 800 1em/1 var(--font-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink);
+}
+.card__name::first-letter { color: var(--ink); }
+.card[data-rarity="2"] .card__name::first-letter { color: var(--green); }
+.card[data-rarity="3"] .card__name::first-letter { color: var(--red); }
+.card[data-rarity="4"] .card__name::first-letter { color: #9A6E12; }
+.card__text {
+  position: absolute; left: 10.4%; right: 10.4%; top: 67.4%; height: 23.4%; display: flex; flex-direction: column; justify-content: center;
+  text-align: center; font: 400 .92em/1.18 var(--font-text); color: var(--ink); overflow: hidden;
+}
+.card__text b, .card__text .kw { font-weight: 700; color: var(--fc); }
+.card__text .flavor { font-style: italic; color: var(--ink-soft); font-size: .88em; margin-top: .2em; }
+.card__stat-buffed { color: #CFF0C8 !important; } .card__stat-hurt { color: #FFD2C8 !important; }
+
+/* Карта на столе (существо на тропе): без текста, крупнее арт */
+.card.is-on-board .card__text, .card.is-on-board .card__name { opacity: 0; }
+.card.is-on-board { --card-w: min(24vw, 100px); }
+
+/* Рубашка */
+.card.is-back > * { display: none; }
+.card.is-back { background: url('../art/ui/card-back.svg') center / 100% 100% no-repeat; }
+
+/* Состояния */
+.card.is-playable { filter: drop-shadow(0 0 .35em rgba(224,161,58,.95)) drop-shadow(0 .25em .2em rgba(43,33,24,.35)); }
+.card.is-unplayable { filter: saturate(.55) brightness(.92) drop-shadow(0 .25em .2em rgba(43,33,24,.3)); }
+.card.is-selected { transform: translateY(-18%) scale(1.12); z-index: 20; }
+.card.is-dragging { transform: scale(1.08) rotate(-2deg); z-index: 50; transition: none; filter: drop-shadow(0 1em .8em rgba(43,33,24,.4)); }
+.card.is-ready::after { content: ''; position: absolute; inset: -3%; border-radius: 8%; box-shadow: 0 0 0 .12em var(--fire); opacity: .8; animation: pulse-glow 1.8s ease-in-out infinite; pointer-events: none; }
+.card.is-frozen .card__art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(220,230,236,.85), rgba(169,195,212,.55)); mix-blend-mode: screen; }
+.card.is-frozen { filter: drop-shadow(0 0 .3em rgba(159,208,240,.9)); }
+.card.has-ward::before { content: ''; position: absolute; inset: -5%; border-radius: 12%; border: .14em solid rgba(242,211,122,.9); box-shadow: 0 0 .5em rgba(242,211,122,.7), inset 0 0 .5em rgba(242,211,122,.5); pointer-events: none; animation: ward-shimmer 2.4s ease-in-out infinite; }
+.card.has-guard { box-shadow: 0 .18em 0 .1em var(--ink); border-radius: 6%/4.3%; }
+.card.has-guard .card__frame::after { content: ''; position: absolute; left: 50%; bottom: -9%; width: 26%; aspect-ratio: 1; transform: translateX(-50%); background: url('../art/ui/hp.svg') center / contain no-repeat; filter: hue-rotate(160deg) saturate(.5); }
+.card.is-silenced .card__text { text-decoration: line-through; opacity: .6; }
+
+/* ── Рука: веер ── */
+.hand { position: relative; display: flex; justify-content: center; align-items: flex-end; }
+.hand .card { --card-w: min(26vw, 124px); margin: 0 calc(var(--card-w) * -0.18); transform: translateY(calc(var(--fan-y, 0) * 1px)) rotate(calc(var(--fan-r, 0) * 1deg)); }
+.hand .card.is-selected { transform: translateY(-24%) rotate(0) scale(1.18); }
+/* JS ставит каждой карте style="--fan-r:-8; --fan-y:10" — угол и опускание по краям веера */
+
+/* ══ Анимации (классы ставит JS на время, снимает по animationend) ══ */
+.anim-draw     { animation: card-draw   var(--t-slow) var(--ease-soft) both; }
+.anim-play     { animation: card-play   480ms var(--ease-soft) both; }
+.anim-summon   { animation: card-summon 520ms var(--ease-spring) both; }
+.anim-attack   { animation: card-attack 520ms var(--ease-soft) both; }       /* --dir: -1 бьёт вверх (мой), 1 вниз (враг) */
+.anim-hit      { animation: card-hit    380ms ease-out both; }
+.anim-death    { animation: card-death  620ms var(--ease-in) both; pointer-events: none; }
+.anim-burn     { animation: card-burn   700ms ease-in both; pointer-events: none; }
+.anim-spell    { animation: card-spell  640ms var(--ease-soft) both; pointer-events: none; }
+.anim-heal     { animation: card-heal   600ms var(--ease-soft) both; }
+.anim-buff     { animation: card-buff   560ms var(--ease-spring) both; }
+.anim-freeze   { animation: card-freeze 600ms var(--ease-soft) both; }
+.anim-bounce   { animation: card-bounce 520ms var(--ease-in) both; }
+.anim-stat     { animation: stat-pop    420ms var(--ease-spring) both; }   /* на .card__atk / .card__hp при изменении */
+.hero.anim-hit .hero__portrait { animation: card-hit 380ms ease-out both; }
+.board.anim-shake { animation: board-shake 420ms ease-out both; }        /* сильный удар по Летописцу */
+
+/* Всплывающие числа урона/лечения: <div class="fx-num fx-num--dmg" style="left:..;top:..">-3</div> */
+.fx-num { position: absolute; z-index: 90; font: 800 1.8rem/1 var(--font-title); pointer-events: none; transform: translate(-50%, -50%); animation: num-float 900ms var(--ease-soft) both; text-shadow: 0 2px 0 var(--ink), 0 0 2px var(--ink); }
+.fx-num--dmg { color: #FFD9CC; } .fx-num--heal { color: #D8F5C8; } .fx-num--spark { color: var(--gold-hi); }
+/* Искры-частицы: <i class="fx-spark" style="--dx:30px;--dy:-60px;left:..;top:.."></i> */
+.fx-spark { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--gold-hi); box-shadow: 0 0 6px 2px rgba(224,161,58,.8); pointer-events: none; animation: spark-fly 700ms var(--ease-soft) both; }
+
+/* Баннер хода: <div class="turn-banner is-shown">Ваш ход</div> */
+.turn-banner { position: fixed; left: 50%; top: 42%; z-index: 100; transform: translate(-50%, -50%) scale(.8); opacity: 0; pointer-events: none;
+  font: 800 clamp(1.8rem, 8vw, 2.6rem)/1 var(--font-title); color: var(--card-paper); padding: .45em 1.2em; background: var(--red);
+  border: 2px solid var(--ink); border-radius: 10px; box-shadow: 0 0 0 5px var(--card-paper), 0 0 0 7px var(--ink), 0 16px 30px rgba(43,33,24,.4); }
+.turn-banner.is-shown { animation: banner 1300ms var(--ease-soft) both; }
+.turn-banner--enemy { background: var(--f-nav); }
+
+/* Итог партии */
+.result { animation: screen-in var(--t-slow) var(--ease-soft) both; }
+.result--win h1 { color: var(--red); animation: banner-in 800ms var(--ease-spring) both; }
+.result--lose h1 { color: var(--ink-soft); animation: rise-in 800ms var(--ease-soft) both; }
+
+/* ── Ключевые кадры ── */
+@keyframes rise-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes screen-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes screen-out { to { opacity: 0; transform: translateY(-10px) scale(.99); } }
+@keyframes pulse-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes heartbeat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
+@keyframes ward-shimmer { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@keyframes spark-pop { 0% { transform: scale(0) translateY(6px); opacity: 0; } 60% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes spark-spend { to { transform: translateY(-14px) scale(.6); opacity: 0; } }
+/* взятие: из колоды справа сверху, переворот */
+@keyframes card-draw { 0% { opacity: 0; transform: translate(60vw, -30vh) rotate(25deg) scale(.6) rotateY(180deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: translateY(calc(var(--fan-y, 0) * 1px)) rotate(calc(var(--fan-r, 0) * 1deg)); } }
+/* разыгрывание: подъём, лёгкое увеличение, растворение (дальше .anim-summon на тропе) */
+@keyframes card-play { 0% { transform: none; } 40% { transform: translateY(-40%) scale(1.25); opacity: 1; } 100% { transform: translateY(-80%) scale(.9); opacity: 0; } }
+@keyframes card-summon { 0% { opacity: 0; transform: translateY(-30%) scale(1.35); filter: drop-shadow(0 2em 1.2em rgba(43,33,24,.2)); } 70% { opacity: 1; transform: translateY(2%) scale(.97); } 100% { transform: none; } }
+@keyframes card-attack { 0% { transform: none; } 30% { transform: translateY(calc(var(--dir, -1) * -8%)) scale(1.04); } 55% { transform: translateY(calc(var(--dir, -1) * 42%)) scale(1.08); } 100% { transform: none; } }
+@keyframes card-hit { 0% { transform: none; filter: none; } 20% { transform: translateX(-6%) rotate(-3deg); filter: brightness(1.5) sepia(1) hue-rotate(-30deg) saturate(3); } 45% { transform: translateX(5%) rotate(2deg); } 70% { transform: translateX(-2%); filter: none; } 100% { transform: none; } }
+@keyframes card-death { 0% { opacity: 1; transform: none; filter: none; } 30% { transform: scale(1.05) rotate(-2deg); filter: grayscale(1) brightness(.8); } 100% { opacity: 0; transform: translateY(12%) scale(.7) rotate(8deg); filter: grayscale(1) blur(2px); } }
+@keyframes card-burn { 0% { filter: none; } 35% { filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(1.3); transform: scale(1.05); } 100% { opacity: 0; filter: sepia(1) saturate(6) brightness(2) blur(3px); transform: translateY(-30%) scale(.8); } }
+@keyframes card-spell { 0% { transform: none; } 45% { transform: translateY(-50%) scale(1.3); filter: drop-shadow(0 0 1.2em rgba(242,211,122,.95)); opacity: 1; } 100% { transform: translateY(-60%) scale(1.5); opacity: 0; filter: drop-shadow(0 0 2em rgba(242,211,122,0)); } }
+@keyframes card-heal { 0%, 100% { filter: none; } 40% { filter: drop-shadow(0 0 .8em rgba(143,200,120,.95)) brightness(1.1); transform: translateY(-3%); } }
+@keyframes card-buff { 0% { transform: none; } 40% { transform: scale(1.14); filter: drop-shadow(0 0 .8em rgba(224,161,58,.95)); } 100% { transform: none; } }
+@keyframes card-freeze { 0% { filter: none; } 50% { filter: drop-shadow(0 0 1em rgba(159,208,240,1)) brightness(1.2) saturate(.5); transform: scale(1.04); } 100% { transform: none; } }
+@keyframes card-bounce { 0% { transform: none; } 30% { transform: translateY(6%) scale(.96); } 100% { opacity: 0; transform: translateY(-120%) scale(.6) rotate(-12deg); } }
+@keyframes stat-pop { 0% { transform: scale(1); } 45% { transform: scale(1.6); } 100% { transform: scale(1); } }
+@keyframes board-shake { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 2px); } 40% { transform: translate(5px, -2px); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(2px, 0); } }
+@keyframes num-float { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -60%) scale(1.25); } 100% { opacity: 0; transform: translate(-50%, -180%) scale(1); } }
+@keyframes spark-fly { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -50px)) scale(.3); } }
+@keyframes banner { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.7) rotate(-3deg); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(0); } 28% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(.96); } }
+@keyframes banner-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
