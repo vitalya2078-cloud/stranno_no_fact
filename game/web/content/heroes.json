@@ -1,0 +1,86 @@
+{
+ "heroes": [
+  {
+   "id": "lyubava",
+   "name": "Любава",
+   "faction": "prirechye",
+   "hp": 25,
+   "art": "hero_lyubava",
+   "title": "Певунья",
+   "power": {
+    "name": "Летняя песня",
+    "cost": 2,
+    "target": "ally",
+    "fx": [
+     {
+      "do": "heal",
+      "to": "target",
+      "n": 2
+     }
+    ]
+   },
+   "lore": "Пела у полыньи, пока лёд не вспомнил лето."
+  },
+  {
+   "id": "koroleva",
+   "name": "Королева Инея",
+   "faction": "inei",
+   "hp": 25,
+   "art": "hero_koroleva",
+   "title": "Владычица Хребта",
+   "power": {
+    "name": "Касание инея",
+    "cost": 2,
+    "target": "enemy",
+    "fx": [
+     {
+      "do": "freeze",
+      "to": "target"
+     }
+    ]
+   },
+   "lore": "Холод — это тоже память. Только без жалости."
+  },
+  {
+   "id": "gorn",
+   "name": "Мастер Горн",
+   "faction": "kuzni",
+   "hp": 25,
+   "art": "hero_gorn",
+   "title": "Старшина Кузен Искры",
+   "power": {
+    "name": "Удар молота",
+    "cost": 2,
+    "target": "enemyOrHero",
+    "fx": [
+     {
+      "do": "damage",
+      "to": "target",
+      "n": 1
+     }
+    ]
+   },
+   "lore": "Всё, что сгорело, — уже металл."
+  },
+  {
+   "id": "morena",
+   "name": "Морена",
+   "faction": "nav",
+   "hp": 25,
+   "art": "hero_morena",
+   "title": "Вещая",
+   "power": {
+    "name": "Тень у порога",
+    "cost": 2,
+    "fx": [
+     {
+      "do": "summon",
+      "card": "nv_ten",
+      "n": 1
+     }
+    ]
+   },
+   "lore": "Каждая забытая строка приходит ко мне."
+  }
+ ]
+}
