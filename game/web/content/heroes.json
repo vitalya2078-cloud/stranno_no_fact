@@ -16,6 +16,12 @@
       "do": "heal",
       "to": "target",
       "n": 2
+     },
+     {
+      "do": "buff",
+      "to": "target",
+      "atk": 0,
+      "hp": 1
      }
     ]
    },
@@ -51,7 +57,7 @@
    "power": {
     "name": "Удар молота",
     "cost": 2,
-    "target": "enemyOrHero",
+    "target": "enemy",
     "fx": [
      {
       "do": "damage",

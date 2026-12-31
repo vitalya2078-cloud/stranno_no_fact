@@ -41,7 +41,7 @@
    "cost": 1,
    "rarity": 1,
    "atk": 1,
-   "hp": 1,
+   "hp": 2,
    "target": "enemy",
    "fx": {
     "play": [
@@ -63,7 +63,7 @@
    "cost": 1,
    "rarity": 1,
    "atk": 2,
-   "hp": 1,
+   "hp": 2,
    "kw": [
     "rush"
    ],
@@ -77,7 +77,7 @@
    "faction": "prirechye",
    "cost": 2,
    "rarity": 1,
-   "atk": 2,
+   "atk": 3,
    "hp": 3,
    "flavor": "Перевезёт хоть на тот берег. Только не на этот.",
    "art": "pr_grebec"
@@ -89,7 +89,7 @@
    "faction": "prirechye",
    "cost": 2,
    "rarity": 2,
-   "atk": 1,
+   "atk": 2,
    "hp": 3,
    "fx": {
     "dusk": [
@@ -156,7 +156,7 @@
    "faction": "prirechye",
    "cost": 3,
    "rarity": 1,
-   "atk": 1,
+   "atk": 2,
    "hp": 5,
    "kw": [
     "guard"
@@ -211,6 +211,11 @@
      {
       "do": "draw",
       "n": 2
+     },
+     {
+      "do": "heal",
+      "to": "myHero",
+      "n": 3
      }
     ]
    },
@@ -273,7 +278,7 @@
    "name": "Колокол тревоги",
    "type": "spell",
    "faction": "prirechye",
-   "cost": 4,
+   "cost": 3,
    "rarity": 2,
    "fx": {
     "play": [
@@ -445,7 +450,7 @@
    "faction": "inei",
    "cost": 2,
    "rarity": 1,
-   "atk": 1,
+   "atk": 2,
    "hp": 4,
    "kw": [
     "guard"
@@ -461,7 +466,7 @@
    "cost": 3,
    "rarity": 1,
    "atk": 3,
-   "hp": 2,
+   "hp": 3,
    "kw": [
     "wings"
    ],
@@ -506,6 +511,10 @@
      {
       "do": "freeze",
       "to": "allEnemies"
+     },
+     {
+      "do": "draw",
+      "n": 1
      }
     ]
    },
@@ -784,8 +793,8 @@
    "faction": "kuzni",
    "cost": 2,
    "rarity": 1,
-   "atk": 3,
-   "hp": 2,
+   "atk": 2,
+   "hp": 3,
    "flavor": "Хвост метёт — трава горит.",
    "art": "ku_lisa"
   },
@@ -796,7 +805,7 @@
    "faction": "kuzni",
    "cost": 3,
    "rarity": 2,
-   "atk": 3,
+   "atk": 2,
    "hp": 3,
    "fx": {
     "attack": [
@@ -860,7 +869,7 @@
    "name": "Выплеск горна",
    "type": "spell",
    "faction": "kuzni",
-   "cost": 2,
+   "cost": 3,
    "rarity": 1,
    "target": "enemyOrHero",
    "fx": {
@@ -909,7 +918,8 @@
    "fx": {
     "play": [
      {
-      "do": "burnRandom"
+      "do": "burnRandom",
+      "to": "mine"
      },
      {
       "do": "draw",
@@ -925,7 +935,7 @@
    "name": "Наковальня",
    "type": "relic",
    "faction": "kuzni",
-   "cost": 2,
+   "cost": 3,
    "rarity": 1,
    "dur": 3,
    "flavor": "На ней ковали ещё деды.",
@@ -962,7 +972,7 @@
    "faction": "kuzni",
    "cost": 4,
    "rarity": 2,
-   "atk": 4,
+   "atk": 3,
    "hp": 3,
    "target": "ally",
    "fx": {
@@ -1007,7 +1017,7 @@
    "cost": 6,
    "rarity": 3,
    "atk": 5,
-   "hp": 5,
+   "hp": 4,
    "kw": [
     "rush"
    ],
@@ -1028,13 +1038,13 @@
    "name": "Второе дыхание горна",
    "type": "spell",
    "faction": "kuzni",
-   "cost": 3,
+   "cost": 2,
    "rarity": 2,
    "fx": {
     "play": [
      {
       "do": "spark",
-      "n": 2
+      "n": 1
      },
      {
       "do": "draw",
@@ -1052,7 +1062,7 @@
    "faction": "kuzni",
    "cost": 3,
    "rarity": 1,
-   "atk": 2,
+   "atk": 1,
    "hp": 4,
    "kw": [
     "guard"
@@ -1107,7 +1117,7 @@
    "faction": "nav",
    "cost": 1,
    "rarity": 1,
-   "atk": 1,
+   "atk": 2,
    "hp": 1,
    "fx": {
     "death": [
@@ -1129,7 +1139,7 @@
    "cost": 2,
    "rarity": 1,
    "atk": 2,
-   "hp": 1,
+   "hp": 3,
    "kw": [
     "wings"
    ],
@@ -1144,7 +1154,7 @@
    "cost": 2,
    "rarity": 1,
    "atk": 1,
-   "hp": 3,
+   "hp": 4,
    "kw": [
     "venom"
    ],
@@ -1159,7 +1169,7 @@
    "cost": 3,
    "rarity": 1,
    "atk": 3,
-   "hp": 3,
+   "hp": 4,
    "kw": [
     "drain"
    ],
@@ -1173,8 +1183,8 @@
    "faction": "nav",
    "cost": 3,
    "rarity": 2,
-   "atk": 2,
-   "hp": 3,
+   "atk": 3,
+   "hp": 4,
    "fx": {
     "death": [
      {
@@ -1195,8 +1205,8 @@
    "faction": "nav",
    "cost": 4,
    "rarity": 1,
-   "atk": 3,
-   "hp": 3,
+   "atk": 4,
+   "hp": 4,
    "fx": {
     "death": [
      {
@@ -1222,7 +1232,7 @@
      {
       "do": "damage",
       "to": "target",
-      "n": 1
+      "n": 2
      },
      {
       "do": "draw",
@@ -1254,7 +1264,7 @@
      {
       "do": "damage",
       "to": "myHero",
-      "n": 3
+      "n": 2
      }
     ]
    },
@@ -1299,7 +1309,7 @@
      {
       "do": "damage",
       "to": "enemyHero",
-      "n": 1
+      "n": 2
      }
     ]
    },
@@ -1313,7 +1323,7 @@
    "faction": "nav",
    "cost": 4,
    "rarity": 2,
-   "atk": 3,
+   "atk": 4,
    "hp": 4,
    "target": "enemy",
    "fx": {
@@ -1347,7 +1357,7 @@
    "name": "Зов с того берега",
    "type": "spell",
    "faction": "nav",
-   "cost": 4,
+   "cost": 3,
    "rarity": 2,
    "fx": {
     "play": [
@@ -1355,6 +1365,10 @@
       "do": "summon",
       "card": "nv_ten",
       "n": 3
+     },
+     {
+      "do": "draw",
+      "n": 1
      }
     ]
    },
@@ -1404,7 +1418,7 @@
    "faction": "nav",
    "cost": 3,
    "rarity": 1,
-   "atk": 2,
+   "atk": 3,
    "hp": 3,
    "kw": [
     "wings"

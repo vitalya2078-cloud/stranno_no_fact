@@ -1,6 +1,6 @@
 // Движок правил. Чистая логика без DOM и сети: работает на телефоне-хосте, в тестах и у бота.
 // Всё содержание (карты, герои) приходит данными — см. content/*.json.
-export const RULES = { hp: 25, deck: 24, copies: 2, hand0: 4, handMax: 8, draw: 2, income: 3, bank: 7, lanes: 3, burnGain: 1, sparks0: [2, 3, 3, 3] };
+export const RULES = { hp: 25, deck: 30, copies: 2, hand0: 4, handMax: 8, draw: 2, income: 3, bank: 7, lanes: 3, burnGain: 1, extra: 0, income1: 1, coin: "ne_ugolek" };
 
 export function makeDb(content) {
   const cards = {}, heroes = {};
@@ -43,25 +43,23 @@ export function newGame(db, seats, mode, seed) {
       deck: shuffle(s, p.deck.slice()), hand: [], lanes: Array.from({ length: R.lanes }, () => ({ unit: null, relic: null })),
       burned: 0, power: false, fatigue: 0, alive: true, grave: [] };
     s.players.push(pl);
-    for (let k = 0; k < R.hand0 + (i === 0 ? 0 : 1); k++) pl.hand.push({ u: s.uid++, id: pl.deck.pop() });
+    for (let k = 0; k < R.hand0; k++) pl.hand.push({ u: s.uid++, id: pl.deck.pop() });
   });
   s.first = Math.floor(rnd(s) * seats.length);
-  // кто ходит первым, получает на карту и искру меньше остальных
-  if (s.first !== 0) { const a = s.players[0], b = s.players[s.first]; a.hand.push({ u: s.uid++, id: a.deck.pop() }); b.deck.push(b.hand.pop().id); }
+  // кто ходит не первым, получает лишнюю карту и жетон «Уголёк»; в круге третий и четвёртый — ещё по карте
+  for (let k = 1; k < seats.length; k++) { const p = s.players[(s.first + k) % seats.length];
+    for (let x = 0; x < R.extra + (k > 1 ? 1 : 0); x++) p.hand.push({ u: s.uid++, id: p.deck.pop() });
+    if (db.cards[R.coin]) p.hand.push({ u: s.uid++, id: R.coin }); }
   s.active = s.first;
-  s.players.forEach((p, i) => { p.sparks = i === s.first ? 0 : 1; });
   const ev = [];
   startTurn(db, s, ev, true);
   return { state: s, events: ev };
 }
 
+/** Противник места p: следующий по кругу живой игрок не из своей команды. */
 export function foeOf(s, p) {
-  const n = s.players.length, me = s.players[p];
-  if (s.mode === "teams") {
-    const opp = p ^ 1; if (s.players[opp].alive) return opp;
-    const o = s.players.findIndex((x) => x.alive && x.team !== me.team); return o;
-  }
-  for (let k = 1; k < n; k++) { const i = (p + k) % n; if (s.players[i].alive) return i; }
+  const n = s.players.length;
+  for (let k = 1; k < n; k++) { const i = (p + k) % n; if (s.players[i].alive && s.players[i].team !== s.players[p].team) return i; }
   return -1;
 }
 export function locate(s, u) {
@@ -73,6 +71,9 @@ export function atkOf(db, s, p, l) { const x = s.players[p].lanes[l].unit; retur
 export function hasKw(db, s, p, l, k) { const x = s.players[p].lanes[l].unit; return !!x && (x.kw.includes(k) || !!relicOf(db, s, p, l)?.aura?.kw?.includes(k)); }
 
 function mkUnit(s, c, p) { return { u: s.uid++, id: c.id, atk: c.atk, hp: c.hp, max: c.hp, kw: (c.kw || []).slice(), ward: !!c.kw?.includes("ward"), sleep: !c.kw?.includes("rush"), frozen: false, mute: false, by: p }; }
+
+/** Поставить существо на тропу; прибавка здоровья от артефакта даётся один раз при встрече. */
+function settle(db, s, p, l, x) { s.players[p].lanes[l].unit = x; const h = relicOf(db, s, p, l)?.aura?.hp || 0; x.hp += h; x.max += h; return x; }
 
 function drawCards(db, s, ev, p, n) {
   const pl = s.players[p];
@@ -171,15 +172,17 @@ function run(db, s, ev, list, ctx) {
         const c = db.cards[fx.card]; let left = n;
         const order = fx.to === "here" ? [ctx.l] : [ctx.l, 0, 1, 2].filter((l) => l !== undefined && l >= 0);
         for (const l of order) { if (left <= 0 || !me.alive) break; const ln = me.lanes[l]; if (ln.unit) continue;
-          ln.unit = mkUnit(s, c, ctx.p); left--; ev.push({ e: "summon", p: ctx.p, l, unit: { ...ln.unit } }); }
+          settle(db, s, ctx.p, l, mkUnit(s, c, ctx.p)); left--; ev.push({ e: "summon", p: ctx.p, l, unit: { ...ln.unit } }); }
         continue;
       }
       case "recall": for (let k = 0; k < n && me.grave.length && me.hand.length < db.rules.handMax; k++) {
         const card = { u: s.uid++, id: me.grave.splice(Math.floor(rnd(s) * me.grave.length), 1)[0] }; me.hand.push(card); ev.push({ e: "draw", p: ctx.p, card, from: "grave" }); } continue;
       case "shatter": { const f = foeOf(s, ctx.p); if (f < 0) continue; const ls = s.players[f].lanes.map((x, l) => l).filter((l) => s.players[f].lanes[l].relic);
         for (let k = 0; k < n && ls.length; k++) { const l = ls.splice(Math.floor(rnd(s) * ls.length), 1)[0]; s.players[f].lanes[l].relic = null; ev.push({ e: "shatter", p: f, l }); } continue; }
-      case "burnRandom": { const f = foeOf(s, ctx.p); if (f < 0) continue; const h = s.players[f].hand;
-        for (let k = 0; k < n && h.length; k++) { const c = h.splice(Math.floor(rnd(s) * h.length), 1)[0]; ev.push({ e: "discard", p: f, card: c }); } continue; }
+      case "burnRandom": { // to:"mine" — своя карта, и её Пепел срабатывает
+        const mine = fx.to === "mine", f = mine ? ctx.p : foeOf(s, ctx.p); if (f < 0) continue; const h = s.players[f].hand;
+        for (let k = 0; k < n && h.length; k++) { const c = h.splice(Math.floor(rnd(s) * h.length), 1)[0]; ev.push({ e: "discard", p: f, card: c });
+          const ash = db.cards[c.id].fx?.burn; if (mine && ash && (ctx.depth || 0) < 3) run(db, s, ev, ash, { p: f, l: -1, depth: (ctx.depth || 0) + 1 }); } continue; }
     }
     for (const t of targets(db, s, fx.to, ctx)) {
       if (t.h !== undefined) {
@@ -223,11 +226,12 @@ function sweep(db, s, ev) { // убрать погибших, сработать
 function startTurn(db, s, ev, first = false) {
   const p = s.active, pl = s.players[p];
   pl.burned = 0; pl.power = false;
-  pl.sparks = Math.min(db.rules.bank, pl.sparks + db.rules.income - (first ? 1 : 0));
+  pl.sparks = Math.min(db.rules.bank, pl.sparks + (first ? db.rules.income1 : db.rules.income));
   ev.push({ e: "turn", p, round: s.round, sparks: pl.sparks });
   for (const [l, x] of pl.lanes.entries()) if (x.unit) { x.unit.sleep = false; if (hasKw(db, s, p, l, "regen") && x.unit.hp < x.unit.max) { const n = x.unit.max - x.unit.hp; x.unit.hp = x.unit.max; ev.push({ e: "heal", u: x.unit.u, n, hp: x.unit.hp }); } }
-  drawCards(db, s, ev, p, first ? 1 : db.rules.draw); sweep(db, s, ev);
+  drawCards(db, s, ev, p, first ? 1 : db.rules.draw); sweep(db, s, ev); // самый первый ход — с одной картой
   if (pl.alive && !s.over) fireAll(db, s, ev, p, "dawn");
+  pl.lanes.forEach((x, l) => { if (x.relic?.dur && --x.relic.dur <= 0) { x.relic = null; ev.push({ e: "shatter", p, l }); } });
 }
 
 function combat(db, s, ev) {
@@ -246,13 +250,13 @@ function combat(db, s, ev) {
     const f2 = foeOf(s, p), lanes = s.players[f2].lanes, atk = atkOf(db, s, p, l);
     let tl = lanes[l].unit ? l : -1;
     if (tl < 0) for (const k of [l - 1, l + 1]) if (lanes[k]?.unit && hasKw(db, s, f2, k, "guard")) { tl = k; break; }
-    if (tl >= 0 && hasKw(db, s, p, l, "wings") && !hasKw(db, s, f2, tl, "wings") && !hasKw(db, s, f2, tl, "ranged")) tl = -1;
+    if (hasKw(db, s, p, l, "wings")) tl = -1;
     if (tl < 0) {
       ev.push({ e: "attack", u: x.u, h: f2 });
       const d = hitHero(s, ev, f2, atk); if (hasKw(db, s, p, l, "drain")) healHero(s, ev, p, d);
     } else {
-      const y = lanes[tl].unit, back = hasKw(db, s, p, l, "ranged") ? 0 : atkOf(db, s, f2, tl), hp0 = y.hp;
-      const venom = hasKw(db, s, p, l, "venom"), venomBack = hasKw(db, s, f2, tl, "venom"), drainBack = hasKw(db, s, f2, tl, "drain");
+      const y = lanes[tl].unit, back = hasKw(db, s, p, l, "ranged") || lanes[tl].unit.frozen ? 0 : atkOf(db, s, f2, tl), hp0 = y.hp;
+      const venom = hasKw(db, s, p, l, "venom"), venomBack = hasKw(db, s, f2, tl, "venom") && !y.frozen, drainBack = hasKw(db, s, f2, tl, "drain");
       ev.push({ e: "attack", u: x.u, t: y.u });
       const d = hitUnit(db, s, ev, { p: f2, l: tl, unit: y }, atk), b = hitUnit(db, s, ev, { p, l, unit: x }, back);
       if (d > 0 && venom) y.hp = Math.min(y.hp, 0);
@@ -335,10 +339,11 @@ export function act(db, s, p, a) {
     if (c.type === "unit") {
       const old = me.lanes[l].unit;
       if (old) ev.push({ e: "replace", u: old.u, p, l }); // смена на тропе: прежнее существо уходит без «Последней строки»
-      const x = mkUnit(s, c, p); me.lanes[l].unit = x; ev.push({ e: "summon", p, l, unit: { ...x } });
+      const x = settle(db, s, p, l, mkUnit(s, c, p)); ev.push({ e: "summon", p, l, unit: { ...x } });
       if (c.fx?.play) run(db, s, ev, c.fx.play, { p, l, unit: x, target });
     } else if (c.type === "relic") {
-      me.lanes[l].relic = { u: s.uid++, id: c.id }; ev.push({ e: "relic", p, l, id: c.id });
+      me.lanes[l].relic = { u: s.uid++, id: c.id, dur: c.dur || 0 }; ev.push({ e: "relic", p, l, id: c.id });
+      const h = c.aura?.hp || 0, y = me.lanes[l].unit; if (h && y) { y.hp += h; y.max += h; ev.push({ e: "buff", u: y.u, atk: 0, hp: h }); }
       if (c.fx?.play) run(db, s, ev, c.fx.play, { p, l, relic: me.lanes[l].relic, target });
     } else {
       run(db, s, ev, c.fx?.play || [], { p, l: -1, target }); sweep(db, s, ev);
