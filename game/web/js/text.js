@@ -54,8 +54,8 @@ export function fxText(list, db, tk) { const out = []; let last = null, again = 
 export function cardLines(c, db) {
   const out = [];
   if (c.kw?.length) out.push({ b: c.kw.map((k) => KW[k]?.[0] || k).join(", "), t: "", kw: true });
-  if (c.aura) { const a = []; if (c.aura.atk) a.push(`${sg(c.aura.atk)} атаки`); if (c.aura.hp) a.push(`${sg(c.aura.hp)} здоровья`); for (const k of c.aura.kw || []) a.push(`«${KW[k]?.[0]}»`); out.push({ b: "Тропа", t: `существо здесь получает ${a.join(" и ")}.` }); }
-  if (c.dur) out.push({ b: "", t: `Держится ${c.dur} ${plural(c.dur, "рассвет", "рассвета", "рассветов")}.` });
+  if (c.aura) { const a = []; if (c.aura.atk) a.push(`${sg(c.aura.atk)} атаки`); if (c.aura.hp) a.push(`${sg(c.aura.hp)} здоровья`); for (const k of c.aura.kw || []) a.push(`«${KW[k]?.[0]}»`); out.push({ b: "Тропа", t: `Существо здесь получает ${a.join(" и ")}.` }); }
+  if (c.dur) out.push({ b: "", t: `Держится ${c.dur} ${plural(c.dur, "ход", "хода", "ходов")}.` });
   for (const [w, list] of Object.entries(c.fx || {})) out.push({ b: c.type === "spell" && w === "play" ? "" : WHEN[w], t: fxText(list, db, c.target) });
   if (c.dur) out.push(out.shift && out.splice(out.findIndex((x) => x.t.startsWith("Держится")), 1)[0]);
   return out;

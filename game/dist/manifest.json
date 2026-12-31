@@ -1,11 +1,11 @@
 {
- "notes": "Первая версия: 81 карта, 4 героя, одиночная игра и Wi-Fi на 2–4 игроков",
+ "notes": "Артефакты теперь маленькие карточки с подписью, сколько ходов осталось, и короткая подсказка при первом артефакте.",
  "web": {
-  "v": 1,
+  "v": 2,
   "minApk": 1,
-  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/web-1.zip",
-  "sha256": "bb5075312c423beae29a8a776ca177b5580ca33b5e65cda938fc10bf521b47c7",
-  "size": 1815124
+  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/web-2.zip",
+  "sha256": "620faa24aa0599057c7388770da43b745ed5dae4191f28a1fbe10faf9a7f5105",
+  "size": 1815753
  },
  "apk": {
   "code": 1,

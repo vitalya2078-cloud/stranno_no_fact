@@ -1,6 +1,6 @@
 // Экран боя: рисует присланный хостом вид партии, проигрывает события и отправляет ходы.
 import { atkOf, foeOf, hasKw, legalTargets } from "./engine.js"; import { cardHtml, unitHtml, zoomHtml, art, kwIcon } from "./card.js";
-import { $, $$, ask, buzz, calmClass, esc, modal, morph, sleep, still, store, toast } from "./util.js"; import { play as snd } from "./sound.js"; import { fxText, KW } from "./text.js"; import { icon } from "./icons.js";
+import { $, $$, ask, buzz, calmClass, esc, modal, morph, sleep, still, store, toast } from "./util.js"; import { play as snd } from "./sound.js"; import { cardLines, fxText, KW, plural } from "./text.js"; import { icon } from "./icons.js";
 const SOFT = "cubic-bezier(.22,.8,.3,1)", SPRING = "cubic-bezier(.3,1.35,.5,1)", SWAY = "cubic-bezier(.45,0,.4,1)";
 const EMO = ["Здравия!", "Хорошо сыграно", "Ого!", "Думаю…", "Ошибся", "Спасибо"];
 const fire = `<svg viewBox="0 0 48 48"><path class="fl1" d="M26 3c3 9 14 14 14 27a16 16 0 0 1-32 1c0-7 4-11 7-15 1 4 3 6 6 7-2-8 0-15 5-20z"/><path class="fl2" d="M25 22c2 5 7 7 7 14a8 8 0 0 1-16 0c0-6 7-8 9-14z"/></svg>`;
@@ -25,7 +25,7 @@ export class Match {
       if (!this.v || m.begin) { this.v = m.view; this.ended = false; this.render(); if (m.begin) await this.intro(); }
       else { if (this.q.length < 4 && !document.hidden) { await this.animate(m.ev || []); await Promise.all(this.tail); } this.tail = []; this.v = m.view; }
       if (this.dead) return; this.render(); if (this.v.over && !this.ended) { this.ended = true; await sleep(500); this.finish(); } }
-    this.busy = false; if (!this.dead) this.render(); }
+    this.busy = false; if (this.dead) return; this.render(); if (this.hint && !this.v.over) { const c = this.db.cards[this.hint]; this.hint = null; store.set("hint.relic", true); this.relicHint(c); } }
 
   get me() { return this.v.you; }
   get myTurn() { return this.v.active === this.me && !this.v.over && this.v.players[this.me].alive; }
@@ -34,7 +34,9 @@ export class Match {
 
   // ---- отрисовка
   lanes(p) { return this.v.players[p].lanes.map((ln, l) => { const r = ln.relic && this.db.cards[ln.relic.id];
-    return `<div class="lane" data-p="${p}" data-l="${l}">${r ? `<div class="relic f-${esc(r.faction)}" data-relic="${esc(r.id)}">${art(r.id, "relic")}${ln.relic.dur ? `<b>${ln.relic.dur}</b>` : ""}</div>` : ""}${ln.unit ? this.unit(p, l) : `<div class="slot"></div>`}</div>`; }).join(""); }
+    return `<div class="lane${ln.unit ? "" : " solo"}" data-p="${p}" data-l="${l}">${r ? this.relic(r, ln.relic.dur) : ""}${ln.unit ? this.unit(p, l) : `<div class="slot"></div>`}</div>`; }).join(""); }
+  /** Артефакт на тропе — маленькая карточка: арт, название (пока тропа свободна) и сколько ходов осталось */
+  relic(c, dur) { return `<div class="relic f-${esc(c.faction)}" data-relic="${esc(c.id)}">${art(c.id, "relic")}<span>${esc(c.name)}</span><b>${dur ? `${+dur} ${plural(+dur, "ход", "хода", "ходов")}` : "навсегда"}</b></div>`; }
   unit(p, l) { const x = this.v.players[p].lanes[l].unit; return unitHtml(this.db.cards[x.id], x, atkOf(this.db, this.v, p, l), Object.keys(KW).filter((k) => hasKw(this.db, this.v, p, l, k))); }
   hero(p) { const x = this.v.players[p]; return `<div class="face f-${esc(this.db.heroes[x.hero].faction)}" data-h="${p}">${art("hero_" + x.hero, "unit")}</div><div class="hp${x.hp <= 8 ? " low" : ""}"><b>${Math.max(0, x.hp)}</b></div>`; }
   render() {
@@ -132,6 +134,9 @@ export class Match {
   unitInfo(u) { for (const p of this.v.players) for (const l of p.lanes) if (l.unit?.u === u) { const x = l.unit; return { ...this.db.cards[x.id], _x: x }; } return null; }
   zoom(c) { if (!c) return; const x = c._x, n = []; if (x) { if (x.mute) n.push("Предано забвению: свойства и эффекты не действуют."); if (x.frozen) n.push("В Морозе: пропустит ближайший удар."); if (x.sleep) n.push("Только вышло на тропу, ударит со следующего хода."); n.push(`Сейчас: атака ${x.atk}, здоровье ${x.hp} из ${x.max}.`); } modal(zoomHtml(c, this.db, n.join(" ")), { cls: "z" }); }
 
+  /** Один раз, при первом артефакте на столе */
+  relicHint(c) { modal(`<div class="pinfo hint"><h3>Это артефакт</h3>${this.relic(c, c.dur)}<p><b>${esc(c.name)}.</b> ${cardLines(c, this.db).map((l) => `${l.b ? `${esc(l.b)}${l.kw ? "" : "."} ` : ""}${esc(l.t)}`).join(" ")}</p><p>Артефакт лежит на тропе рядом с существом и места у него не занимает. Внизу подписано, сколько ходов он ещё продержится.</p><small>Удержи палец на любой карте, чтобы прочитать её.</small><button class="btn" data-close>Понятно</button></div>`); }
+
   // ---- анимация событий
   uEl(u) { return this.$(`.unit[data-u="${u}"]`); }
   hEl(p) { return p === this.me ? this.$(".me .hero") : p === this.top ? this.$(".foe .hero") : this.$(`[data-chip="${p}"]`); }
@@ -144,7 +149,7 @@ export class Match {
   fly(el, r, o = {}) { if (!el || !r) return; const q = el.getBoundingClientRect(), k = r.width / q.width; return this.anim(el, [{ transform: `translate(${r.left + r.width / 2 - q.left - q.width / 2}px,${r.top + r.height / 2 - q.top - q.height / 2}px) scale(${k})` }, { transform: "translateY(-10px) scale(1.07)", offset: 0.72 }, { transform: "none" }], { duration: 480, easing: SOFT, ...o }); }
   async anim(el, kf, o) { if (!el || still()) return; try { await el.animate(kf, o).finished; } catch {} }
   setStat(u, k, val) { const e = this.uEl(u)?.querySelector(k + " b"); if (e && e.textContent !== String(Math.max(0, val))) { e.textContent = Math.max(0, val); this.bump(e); } }
-  drop(p, l, html) { const ln = this.$(`.lane[data-p="${p}"][data-l="${l}"]`); if (!ln) return null; ln.querySelector(".slot,.unit")?.remove(); ln.insertAdjacentHTML("beforeend", html); return ln.lastElementChild; }
+  drop(p, l, html) { const ln = this.$(`.lane[data-p="${p}"][data-l="${l}"]`); if (!ln) return null; ln.querySelector(".slot,.unit")?.remove(); ln.classList.toggle("solo", !html.includes("data-u=")); ln.insertAdjacentHTML("beforeend", html); return ln.lastElementChild; }
   async showCard(c, p) { // показать, что сыграл соперник
     if (!c || p === this.me) return; const d = document.createElement("div"); d.className = "played"; d.innerHTML = cardHtml(c, this.db, { size: "l" }); this.el.append(d); await this.anim(d, [{ opacity: 0, transform: "translateY(-26vh) scale(.55) rotate(-5deg)" }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: "none" }], { duration: 440, easing: SOFT }); await sleep(750); await this.anim(d, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-12px) scale(.94)" }], { duration: 240, easing: SWAY }); d.remove(); }
   /** Своё заклинание или артефакт: карта поднимается из руки и растворяется */
@@ -158,7 +163,7 @@ export class Match {
         case "burn": { snd("burn"); if (e.p === this.me) $$(".sparks .spark", this.el).forEach((x, i) => x.classList.toggle("on", i < e.now)); if (e.p === this.me) { const x = this.$(`[data-card="${e.card.u}"]`); this.embers(x || this.$(".fire"), 22); this.bump(this.$(".fire svg")); await this.rise(x, "burning"); } else { this.float(this.hEl(e.p), "сжёг карту", "note"); await this.showCard(this.db.cards[e.card.id], e.p); } break; }
         case "summon": { const x = e.unit, c = this.db.cards[x.id], n = this.drop(e.p, e.l, unitHtml(c, x, x.atk, x.kw)); if (n) { snd("play"); n.style.zIndex = 6; if (this.from) await this.fly(n, this.from); else await this.anim(n, [{ transform: `translateY(${e.p === this.me ? 30 : -30}px) scale(.8)`, opacity: 0 }, { opacity: 1, offset: 0.5 }, { transform: "none", opacity: 1 }], { duration: 420, easing: SPRING }); this.from = null; n.style.zIndex = ""; this.glow(n, 1.2); } break; }
         case "replace": this.drop(e.p, e.l, `<div class="slot"></div>`); break;
-        case "relic": { const ln = this.$(`.lane[data-p="${e.p}"][data-l="${e.l}"]`); if (ln) { ln.querySelector(".relic")?.remove(); ln.insertAdjacentHTML("afterbegin", `<div class="relic">${art(e.id, "relic")}</div>`); await this.anim(ln.firstElementChild, [{ transform: "scale(1.9) rotate(-14deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 440, easing: SPRING }); } break; }
+        case "relic": { if (!store.get("hint.relic", false)) this.hint = e.id; const ln = this.$(`.lane[data-p="${e.p}"][data-l="${e.l}"]`); if (ln) { ln.querySelector(".relic")?.remove(); ln.insertAdjacentHTML("afterbegin", this.relic(this.db.cards[e.id], this.db.cards[e.id].dur)); await this.anim(ln.firstElementChild, [{ transform: "scale(1.9) rotate(-14deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 440, easing: SPRING }); } break; }
         case "attack": { snd("swing"); const a = this.uEl(e.u), t = e.t !== undefined ? this.uEl(e.t) : this.hEl(e.h); if (a && t) { const r = a.getBoundingClientRect(), q = t.getBoundingClientRect(), dx = (q.left + q.width / 2 - r.left - r.width / 2) * 0.62, dy = (q.top + q.height / 2 - r.top - r.height / 2) * 0.62; a.style.zIndex = 5; await this.anim(a, [{ transform: "none" }, { transform: `translate(${-dx * 0.12}px,${-dy * 0.12}px) scale(1.06)`, offset: 0.42, easing: "cubic-bezier(.5,0,.85,.5)" }, { transform: `translate(${dx}px,${dy}px) scale(1.04)` }], { duration: 400, easing: SWAY }); this.tail.push(this.anim(a, [{ transform: `translate(${dx}px,${dy}px) scale(1.04)` }, { transform: "none" }], { duration: 480, easing: SOFT }).then(() => { a.style.zIndex = ""; })); } break; }
         case "dmg": { const t = el || (e.h !== undefined ? this.hEl(e.h) : null); if (!t) break; this.float(t, "−" + e.n, "dmg"); this.shake(t, e.h !== undefined ? 8 : 5); this.glow(t); if (e.h !== undefined) { snd("hero"); const b = t.querySelector(".hp b,[data-h2]"); if (b) { b.textContent = Math.max(0, e.hp); this.bump(b); } if (e.h === this.me) { if (e.hp <= 8 && e.hp > 0 && e.hp + e.n > 8) snd("tension"); buzz(40); this.el.classList.add("hurt"); setTimeout(() => this.el.classList.remove("hurt"), 320); } } else { snd("hit"); this.setStat(e.u, ".c-hp", e.hp); } await sleep(240 * S); break; }
         case "heal": { const t = el || this.hEl(e.h); this.float(t, "+" + e.n, "heal"); this.embers(t, 8, "leaf"); this.glow(t, 1.25); snd("heal"); if (e.h !== undefined) { const b = t?.querySelector(".hp b,[data-h2]"); if (b) { b.textContent = e.hp; this.bump(b); } } else this.setStat(e.u, ".c-hp", e.hp); await sleep(260 * S); break; }
