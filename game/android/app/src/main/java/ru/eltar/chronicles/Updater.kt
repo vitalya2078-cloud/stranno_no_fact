@@ -43,7 +43,7 @@ class Updater(private val ctx: Context, private val emit: (JSONObject) -> Unit) 
         return c
     }
     private fun download(url: String, f: File, what: String) {
-        require(url.startsWith("https://")) { "нужен https" }
+        require(url.startsWith("https://") || BuildConfig.DEBUG) { "нужен https" }
         val c = open(url); val size = c.contentLengthLong; var got = 0L; var shown = 0L
         c.inputStream.use { i -> f.outputStream().use { o ->
             val b = ByteArray(65536)

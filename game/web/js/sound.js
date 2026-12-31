@@ -6,7 +6,7 @@ const vol = (k) => store.get(k, k === "music" ? 0.45 : 0.8);
 export async function initSound() { try { const r = await fetch("audio/sounds.json"); if (r.ok) map = await r.json(); } catch {}
   addEventListener("pointerdown", unlock, { capture: true }); }
 function unlock() { if (!ctx) { ctx = new AudioContext(); sfx = ctx.createGain(); sfx.connect(ctx.destination); applyVolume(); for (const [k, v] of Object.entries(map.sfx || {})) load(k, v.file); } if (ctx.state === "suspended") ctx.resume(); if (want) playMusic(want); }
-async function load(k, v) { for (const f of [].concat(v)) try { const r = await fetch(f); if (r.ok) (buf[k] ??= []).push(await ctx.decodeAudioData(await r.arrayBuffer())); } catch {} }
+async function load(k, v) { for (const f of [].concat(v)) try { const r = await fetch(f); if (r.ok) (buf[k] = buf[k] || []).push(await ctx.decodeAudioData(await r.arrayBuffer())); } catch {} }
 export function applyVolume() { if (sfx) sfx.gain.value = vol("sfx") ** 1.5; if (music) music.volume = vol("music") ** 1.5; }
 export function playMusic(k) { want = k; const f = map.music?.[k]; if (!ctx || music?.key === k) return; if (music) { music.pause(); music = null; } if (!f) return; music = new Audio([].concat(f)[Math.floor(Math.random() * [].concat(f).length)]); music.key = k; music.loop = true; applyVolume(); music.play().catch(() => { music = null; }); }
 export function hush(on) { if (on) { music?.pause(); } else if (music) music.play().catch(() => {}); }
