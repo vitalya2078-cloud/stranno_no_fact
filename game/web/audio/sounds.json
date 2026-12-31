@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "note": "Звуки из архива пользователя «SFX Nov», сжаты в ogg (моно, 44.1 кГц, громкость выровнена). Событие → файл, путь от game/web/. vol — относительная громкость 0–1.",
+ "sfx": {
+  "ui_click":  { "file": "audio/ui_click.ogg",  "vol": 0.7, "when": "нажатие кнопки меню" },
+  "select":    { "file": "audio/select.ogg",    "vol": 0.5, "when": "карта поднята/выбрана в руке, выбор тропы или цели" },
+  "draw":      { "file": "audio/draw.ogg",      "vol": 0.6, "when": "взятие карты" },
+  "card_play": { "file": "audio/card_play.ogg", "vol": 0.8, "when": "карта разыграна на тропу" },
+  "spell":     { "file": "audio/spell.ogg",     "vol": 0.8, "when": "заклинание или умение Летописца" },
+  "burn":      { "file": "audio/burn.ogg",      "vol": 0.8, "when": "сжигание карты ради искры" },
+  "spark":     { "file": "audio/spark.ogg",     "vol": 0.5, "when": "получены искры на рассвете" },
+  "attack":    { "file": "audio/attack.ogg",    "vol": 0.8, "when": "удар существа в закат" },
+  "hurt":      { "file": "audio/hurt.ogg",      "vol": 0.7, "when": "получен урон" },
+  "death":     { "file": "audio/death.ogg",     "vol": 0.8, "when": "гибель существа" },
+  "turn":      { "file": "audio/turn.ogg",      "vol": 0.6, "when": "смена хода (ход соперника)" },
+  "your_turn": { "file": "audio/your_turn.ogg", "vol": 0.7, "when": "начался ваш ход" },
+  "error":     { "file": "audio/error.ogg",     "vol": 0.6, "when": "нельзя: не хватает искр, занято" },
+  "victory":   { "file": "audio/victory.ogg",   "vol": 0.9, "when": "победа" },
+  "defeat":    { "file": "audio/defeat.ogg",    "vol": 0.9, "when": "поражение" },
+  "reward":    { "file": "audio/reward.ogg",    "vol": 0.8, "when": "награда/новая карта (на будущее)" },
+  "tension":   { "file": "audio/tension.ogg",   "vol": 0.5, "when": "у Летописца ≤ 8 здоровья, один раз" }
+ },
+ "music": null
+}
