@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- раскрытая летопись и искра над ней -->
+    <path android:fillColor="#8E3B2E" android:pathData="M24,50 L54,56 L84,50 L84,77 L54,84 L24,77 Z" />
+    <path android:fillColor="#F1E4C6" android:pathData="M28,46 C37,44 47,46 54,51 L54,79 C47,74 37,72 28,74 Z" />
+    <path android:fillColor="#DECBA2" android:pathData="M80,46 C71,44 61,46 54,51 L54,79 C61,74 71,72 80,74 Z" />
+    <path android:strokeColor="#8A7650" android:strokeWidth="1.6" android:pathData="M33,53 L48,56 M33,59 L48,62 M33,65 L45,67.5 M75,53 L60,56 M75,59 L60,62 M75,65 L63,67.5" />
+    <path android:fillColor="#F2A33A" android:pathData="M54,22 C61,30 64,34 64,39 C64,45 59.5,48.5 54,48.5 C48.500,48.500 44,45 44,39 C44,36 46,33.500 48,31.500 C48.500,34 50,35 51,35 C50.500,31 51.500,26 54,22 Z" />
+    <path android:fillColor="#FFE3A1" android:pathData="M54.500,35 C57.500,38.500 58.500,40 58.500,42 C58.500,44.700 56.500,46.200 54.200,46.200 C51.800,46.200 50,44.600 50,42.200 C50,39.800 53,38 54.500,35 Z" />
+</vector>
