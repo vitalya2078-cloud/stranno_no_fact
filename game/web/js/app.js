@@ -1,12 +1,12 @@
 // Экраны: меню, одиночная игра, Wi-Fi, лобби, колоды, правила, настройки. Бой — в match.js, правила — в engine.js.
 import { deckError, makeDb } from "./engine.js"; import { autoDeck } from "./ai.js"; import { MODES, PROTO, Table } from "./table.js"; import { native, onNet, inApp } from "./net.js";
-import { Match } from "./match.js"; import { art, cardHtml, kwIcon, zoomHtml } from "./card.js"; import { fxText, KW, plural, WHEN, WHEN_HELP } from "./text.js";
-import { $, $$, ask, esc, key, modal, store, toast, topModal } from "./util.js"; import { applyVolume, hush, initSound, play as snd, playMusic } from "./sound.js";
+import { Match } from "./match.js"; import { icon } from "./icons.js"; import { art, cardHtml, kwIcon, zoomHtml } from "./card.js"; import { fxText, KW, plural, WHEN, WHEN_HELP } from "./text.js";
+import { $, $$, ask, esc, key, modal, store, toast, topModal, calmClass } from "./util.js"; import { applyVolume, hush, initSound, play as snd, playMusic } from "./sound.js";
 
 const app = $("#app"); let content, db, cur = "menu", back = null, link = null, match = null, upd = {};
 const ver = JSON.parse(native.versions());
-const screen = (name, html, onBack = menu) => { match?.destroy(); match = null; cur = name; back = onBack; app.className = "s-" + name; app.innerHTML = html; app.scrollTop = 0; playMusic("menu"); };
-const top = (t) => `<header class="top"><button class="back" data-back aria-label="Назад">‹</button><h2>${t}</h2></header>`;
+const screen = (name, html, onBack = menu) => { match?.destroy(); match = null; app.className = "s-" + name + (cur !== name || !app.firstChild ? " enter" : ""); cur = name; back = onBack; app.innerHTML = html; app.scrollTop = 0; playMusic("menu"); };
+const top = (t) => `<header class="top"><button class="back" data-back aria-label="Назад">${icon("back")}</button><h2>${t}</h2></header>`;
 app.addEventListener("click", (e) => { if (e.target.closest("button")) snd("tap"); if (e.target.closest("[data-back]")) goBack(); });
 document.addEventListener("click", (e) => { const z = e.target.closest("#over button"); if (z) snd("tap"); });
 function goBack() { const m = topModal(); if (m) { if (!m.sticky) m.close(); return; } if (match) return match.menu(); if (back) back(); else quit(); }
@@ -26,7 +26,7 @@ function bindHeroes(r, f) { const show = () => { const h = db.heroes[myHero()]; 
 // ---- меню
 function menu() {
   leaveTable(); screen("menu", `<div class="title"><small>Летопись троп</small><h1>Хроники<br>Эльтара</h1></div>
-    <nav><button class="btn big" data-go="solo">Одиночная игра</button><button class="btn big" data-go="wifi">Игра по Wi-Fi</button><div class="row"><button class="btn ghost" data-go="decks">Колоды</button><button class="btn ghost" data-go="rules">Как играть</button></div><div class="row"><button class="btn ghost" data-go="settings">Настройки</button><button class="btn ghost" data-go="quit">Выход</button></div></nav><div class="upd"></div>`, null);
+    <nav><button class="btn big" data-go="solo">${icon("solo")}Одиночная игра</button><button class="btn big" data-go="wifi">${icon("wifi")}Игра по Wi-Fi</button><div class="row"><button class="btn ghost" data-go="decks">${icon("decks")}Колоды</button><button class="btn ghost" data-go="rules">${icon("rules")}Как играть</button></div><div class="row"><button class="btn ghost" data-go="settings">${icon("settings")}Настройки</button><button class="btn ghost" data-go="quit">${icon("quit")}Выход</button></div></nav><div class="upd"></div><div class="flies">${"<i></i>".repeat(9)}</div>`, null);
   const go = { solo, wifi, decks, rules, settings, quit }; $$("[data-go]", app).forEach((b) => (b.onclick = () => go[b.dataset.go]())); showUpd();
 }
 
@@ -130,8 +130,8 @@ function rules() { const R = db.rules;
     <h3>Больше двух игроков</h3><p><b>Круг.</b> Ты бьёшь следующего по кругу, а тебя бьёт предыдущий. Побеждает последний.</p><p><b>2 на 2.</b> Союзники сидят через одного. Команда проиграла, когда выбыли оба.</p><h3>Пустая колода</h3><p>Карты кончились — каждый недобор ранит: 1, 2, 3 и дальше.</p></div>`); }
 function settings() { const st = store.get("stat", { w: 0, l: 0 });
   const rng = (k, t, d) => `<label class="fld"><span>${t}</span><input type="range" min="0" max="1" step="0.05" data-r="${k}" value="${store.get(k, d)}"></label>`, chk = (k, t, d) => `<label class="chk"><span>${t}</span><input type="checkbox" data-b="${k}"${store.get(k, d) ? " checked" : ""}></label>`;
-  screen("settings", `${top("Настройки")}<label class="fld"><span>Имя</span><input class="name" maxlength="16" value="${esc(store.get("name", ""))}" placeholder="Летописец" autocomplete="off"></label>${rng("music", "Музыка", 0.45)}${rng("sfx", "Звуки", 0.8)}${chk("buzz", "Вибрация", true)}${chk("calm", "Меньше анимаций", false)}<h3>Обновления</h3><p class="muted">Приложение ${esc(ver.apkName)}, карты и игра: сборка ${+(ver.web || content.build || 0)}</p><button class="btn ghost chkupd">Проверить обновления</button><div class="upd"></div><p class="muted">Побед ${st.w}, поражений ${st.l}</p>`);
-  $(".name", app).oninput = (e) => store.set("name", e.target.value.trim()); $$("[data-r]", app).forEach((i) => { i.oninput = () => { store.set(i.dataset.r, +i.value); applyVolume(); }; if (i.dataset.r === "sfx") i.onchange = () => snd("hit"); }); $$("[data-b]", app).forEach((i) => (i.onchange = () => store.set(i.dataset.b, i.checked)));
+  screen("settings", `${top("Настройки")}<label class="fld"><span>Имя</span><input class="name" maxlength="16" value="${esc(store.get("name", ""))}" placeholder="Летописец" autocomplete="off"></label>${rng("music", "Музыка", 0.45)}${rng("sfx", "Звуки", 0.8)}${chk("buzz", "Вибрация", true)}${chk("calm", "Меньше анимаций", false)}<h3>Обновления</h3><p class="muted">Приложение ${esc(ver.apkName)}, карты и игра: сборка ${+(ver.web || content.build || 0)}</p><button class="btn ghost chkupd">Проверить обновления</button><div class="upd"></div><p class="muted">Побед ${st.w}, поражений ${st.l}</p><p class="muted">Значки: game-icons.net, авторы Lorc, Delapouite и другие (CC BY 3.0, перекрашены); Lucide (ISC). Шрифты: Alegreya, Ruslan Display (OFL).</p>`);
+  $(".name", app).oninput = (e) => store.set("name", e.target.value.trim()); $$("[data-r]", app).forEach((i) => { i.oninput = () => { store.set(i.dataset.r, +i.value); applyVolume(); }; if (i.dataset.r === "sfx") i.onchange = () => snd("hit"); }); $$("[data-b]", app).forEach((i) => (i.onchange = () => { store.set(i.dataset.b, i.checked); calmClass(); }));
   $(".chkupd", app).onclick = () => { if (!inApp) return toast("Обновления работают в приложении"); upd = { asked: true, text: "Смотрим в облако…" }; showUpd(); check(); }; showUpd(); }
 
 // ---- облачные обновления
@@ -143,7 +143,7 @@ function showUpd() { const u = $(".upd", app); if (!u) return; u.innerHTML = upd
   const a = $("[data-apk]", u); if (a) a.onclick = () => { upd.text = "Загрузка…"; showUpd(); native.installApk(upd.apk.apk.url, upd.apk.apk.sha256); }; const w = $("[data-web]", u); if (w) w.onclick = () => native.restart(); }
 
 onNet((e) => { if (e.type === "back") goBack(); else if (e.type === "hidden") hush(true); else if (e.type === "shown") hush(false); else if (e.type === "update") onUpdate(e); });
-async function boot() {
+async function boot() { calmClass();
   const get = async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.json(); };
   const [c, h, v, u] = await Promise.all([get("content/cards.json"), get("content/heroes.json"), get("version.json"), get("content/update.json").catch(() => ({ manifests: [] }))]);
   content = { ...c, ...h, build: v.v }; db = makeDb(content); manifests = u.manifests; await initSound(); menu(); native.ready(); if (inApp && manifests.length) check();
