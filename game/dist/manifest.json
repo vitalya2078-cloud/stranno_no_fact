@@ -1,0 +1,17 @@
+{
+ "notes": "Первая версия: 81 карта, 4 героя, одиночная игра и Wi-Fi на 2–4 игроков",
+ "web": {
+  "v": 1,
+  "minApk": 1,
+  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/web-1.zip",
+  "sha256": "81bc0b52e5131f8a430f4b01f8fc42d39769d2b37d284b4a776fee77e71fb9df",
+  "size": 1804165
+ },
+ "apk": {
+  "code": 1,
+  "name": "1.0",
+  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/eltar-1.0.apk",
+  "sha256": "327aede231106f3dccc9340c4165ec1affc9e8fcb64aac65ff7e11cd4cf0ce33",
+  "size": 2479486
+ }
+}

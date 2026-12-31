@@ -5,7 +5,7 @@ import sys,os,json,zipfile,hashlib,re,shutil,subprocess
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));out,notes=sys.argv[1],sys.argv[2];os.makedirs(out,exist_ok=True)
 subprocess.run(['node',R+'/tools/check_content.mjs'],check=True)
 v=json.load(open(R+'/web/version.json'))['v'];g=open(R+'/android/app/build.gradle.kts').read();code=int(re.search(r'versionCode = (\d+)',g)[1]);name=re.search(r'versionName = "([^"]+)"',g)[1]
-BASE=f'https://github.com/vitalya2078-cloud/stranno_no_fact/releases/download/eltar-{v}/'
+BASE=os.environ.get('ELTAR_BASE','https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/')
 def info(p): b=open(p,'rb').read();return {'sha256':hashlib.sha256(b).hexdigest(),'size':len(b)}
 z=f'{out}/web-{v}.zip'
 with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as f:

@@ -53,10 +53,10 @@ class Updater(private val ctx: Context, private val emit: (JSONObject) -> Unit) 
     }
     private fun ev(k: String) = JSONObject().put("type", "update").put("k", k)
 
-    /** Проверить облако (в фоне). urls — список адресов манифеста, берётся первый ответивший. */
+    /** Проверить облако (в фоне). urls — список адресов манифеста, берётся самый свежий из ответивших. */
     fun check(urls: List<String>) {
-        var m: JSONObject? = null
-        for (u in urls) { m = runCatching { open(u).inputStream.use { JSONObject(it.bufferedReader().readText()) } }.getOrNull(); if (m != null) break }
+        val m = urls.mapNotNull { u -> runCatching { open(u).inputStream.use { JSONObject(it.bufferedReader().readText()) } }.getOrNull() }
+            .maxByOrNull { it.optJSONObject("web")?.optInt("v") ?: 0 }
         if (m == null) { emit(ev("offline")); return }
         val apk = m.optJSONObject("apk"); val web = m.optJSONObject("web")
         if (apk != null && apk.optInt("code") > BuildConfig.VERSION_CODE) emit(ev("apk").put("apk", apk).put("notes", m.optString("notes")))

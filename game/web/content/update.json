@@ -1,1 +1,7 @@
-{"manifests":["https://github.com/vitalya2078-cloud/stranno_no_fact/releases/latest/download/manifest.json","https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/HEAD/game/dist/manifest.json"]}
+{
+ "manifests": [
+  "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/manifest.json",
+  "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/HEAD/game/dist/manifest.json",
+  "https://github.com/vitalya2078-cloud/stranno_no_fact/releases/latest/download/manifest.json"
+ ]
+}
