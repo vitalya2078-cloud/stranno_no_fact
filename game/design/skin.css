@@ -5,10 +5,10 @@
    Договор классов (что ставит JS) — в конце файла и в game/web/css/SKIN.md.
    ══════════════════════════════════════════════════════════════════════ */
 
-@font-face { font-family: 'Alegreya'; src: url('../fonts/Alegreya_400Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Alegreya'; src: url('../fonts/Alegreya_400Regular_Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: 'Alegreya'; src: url('../fonts/Alegreya_700Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'Alegreya SC'; src: url('../fonts/AlegreyaSC_800ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('../web/fonts/AlegreyaSC-800.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('../web/fonts/AlegreyaSC-800.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('../web/fonts/AlegreyaSC-800.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Alegreya SC'; src: url('../web/fonts/AlegreyaSC-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
 
 :root {
   --paper: #EFE3C8; --paper-2: #E4D3AE; --card-paper: #F4EAD2; --ink: #2B2118; --ink-soft: #55402A;
@@ -24,7 +24,7 @@
 @media (prefers-reduced-motion: reduce) { :root { --t-fast: 1ms; --t-mid: 1ms; --t-slow: 1ms; } }
 
 /* ── Общее ── */
-html, body { background: var(--paper) url('../art/ui/table.svg') repeat; color: var(--ink); font-family: var(--font-text); -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--paper) url('../web/art/ui/table.svg') repeat; color: var(--ink); font-family: var(--font-text); -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, .title { font-family: var(--font-title); font-weight: 800; letter-spacing: .02em; }
 
 /* ── Кнопки ── */
@@ -40,7 +40,7 @@ h1, h2, h3, .title { font-family: var(--font-title); font-weight: 800; letter-sp
 .btn--end-turn.is-ready { animation: pulse-glow 1.6s var(--ease-soft) infinite; }
 
 /* ── Меню (заставка) ── */
-.menu { background: #2E3445 url('../art/ui/menu-bg.svg') center bottom / cover no-repeat; min-height: 100%; display: flex; flex-direction: column; align-items: center; }
+.menu { background: #2E3445 url('../web/art/ui/menu-bg.svg') center bottom / cover no-repeat; min-height: 100%; display: flex; flex-direction: column; align-items: center; }
 .menu__logo { margin-top: 12vh; text-align: center; color: var(--card-paper); text-shadow: 0 2px 0 var(--ink), 0 0 18px rgba(224,161,58,.45); }
 .menu__logo .menu__title { font-family: var(--font-title); font-size: clamp(2rem, 9vw, 3.2rem); line-height: 1; display: block; }
 .menu__logo .menu__subtitle { font-family: var(--font-text); font-style: italic; font-size: clamp(1rem, 4.5vw, 1.4rem); color: var(--gold-hi); }
@@ -60,7 +60,7 @@ input[type=range] { accent-color: var(--red); }
 
 /* ══ Стол ══ */
 .board { position: relative; background: transparent; }
-.board__divider { height: 20px; background: url('../art/ui/divider.svg') repeat-x center; opacity: .8; }
+.board__divider { height: 20px; background: url('../web/art/ui/divider.svg') repeat-x center; opacity: .8; }
 .lane {
   position: relative; border: 1.5px dashed rgba(43,33,24,.35); border-radius: 12px; background: rgba(255,250,235,.35);
   transition: background var(--t-mid) var(--ease-soft), border-color var(--t-mid), box-shadow var(--t-mid) var(--ease-soft);
@@ -68,12 +68,12 @@ input[type=range] { accent-color: var(--red); }
 .lane.is-target { background: rgba(224,161,58,.18); border-color: var(--ochre); border-style: solid; box-shadow: 0 0 0 3px rgba(224,161,58,.35) inset; }
 .lane.is-blocked { background: rgba(184,50,31,.08); }
 .lane__relic { position: absolute; width: 38%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--ink); background: var(--card-paper) center / cover; box-shadow: 0 2px 0 var(--ink); }
-.lane__relic .relic__dur { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; background: url('../art/ui/dur.svg') center / contain no-repeat; font: 800 13px/30px var(--font-title); text-align: center; }
+.lane__relic .relic__dur { position: absolute; right: -8px; bottom: -8px; width: 26px; height: 26px; background: url('../web/art/ui/dur.svg') center / contain no-repeat; font: 800 13px/30px var(--font-title); text-align: center; }
 
 /* ── Летописец (герой) ── */
 .hero { position: relative; display: flex; align-items: center; gap: 8px; }
 .hero__portrait { width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--fc, var(--ochre)), 0 3px 0 4px var(--ink); background: var(--paper) center / cover; overflow: hidden; }
-.hero__hp { font: 800 1.35rem/1 var(--font-title); color: var(--card-paper); background: url('../art/ui/hp.svg') center / contain no-repeat; width: 40px; height: 40px; display: grid; place-items: center; padding-bottom: 4px; }
+.hero__hp { font: 800 1.35rem/1 var(--font-title); color: var(--card-paper); background: url('../web/art/ui/hp.svg') center / contain no-repeat; width: 40px; height: 40px; display: grid; place-items: center; padding-bottom: 4px; }
 .hero__power { border-radius: 50%; width: 46px; height: 46px; border: 2px solid var(--ink); background: var(--card-paper); box-shadow: 0 2px 0 var(--ink); transition: transform var(--t-fast) var(--ease-spring), filter var(--t-fast); }
 .hero__power.is-ready { box-shadow: 0 2px 0 var(--ink), 0 0 0 3px var(--fire); animation: pulse-glow 2s ease-in-out infinite; }
 .hero__power.is-used { filter: grayscale(1) opacity(.5); }
@@ -84,8 +84,8 @@ input[type=range] { accent-color: var(--red); }
 
 /* ── Искры (ресурс) ── */
 .sparks { display: flex; gap: 2px; align-items: flex-end; }
-.spark { width: 16px; height: 20px; background: url('../art/ui/spark-off.svg') center / contain no-repeat; transition: transform var(--t-mid) var(--ease-spring); }
-.spark.is-full { background-image: url('../art/ui/spark-on.svg'); }
+.spark { width: 16px; height: 20px; background: url('../web/art/ui/spark-off.svg') center / contain no-repeat; transition: transform var(--t-mid) var(--ease-spring); }
+.spark.is-full { background-image: url('../web/art/ui/spark-on.svg'); }
 .spark.is-new { animation: spark-pop var(--t-slow) var(--ease-spring) both; }
 .spark.is-spent { animation: spark-spend var(--t-mid) var(--ease-in) both; }
 .sparks__count { font: 800 1.1rem var(--font-title); margin-left: 6px; }
@@ -103,22 +103,22 @@ input[type=range] { accent-color: var(--red); }
    </div>
    Размер задаёт --card-w; всё внутри в процентах и em от него. */
 .card {
-  --fc: var(--f-neutral); --frame: url('../art/ui/frame-neutral.svg');
+  --fc: var(--f-neutral); --frame: url('../web/art/ui/frame-neutral.svg');
   position: relative; width: var(--card-w); aspect-ratio: 250 / 350; font-size: calc(var(--card-w) / 12.5);
   border-radius: 6%/4.3%; user-select: none; touch-action: none;
   filter: drop-shadow(0 .25em .2em rgba(43,33,24,.35));
   transform-origin: 50% 60%; will-change: transform;
   transition: transform var(--t-mid) var(--ease-soft), filter var(--t-mid) var(--ease-soft), opacity var(--t-mid);
 }
-.card[data-faction=prirechye] { --fc: var(--f-prirechye); --frame: url('../art/ui/frame-prirechye.svg'); }
-.card[data-faction=inei]      { --fc: var(--f-inei);      --frame: url('../art/ui/frame-inei.svg'); }
-.card[data-faction=kuzni]     { --fc: var(--f-kuzni);     --frame: url('../art/ui/frame-kuzni.svg'); }
-.card[data-faction=nav]       { --fc: var(--f-nav);       --frame: url('../art/ui/frame-nav.svg'); }
-.card[data-rarity="4"][data-faction=prirechye] { --frame: url('../art/ui/frame-prirechye-gold.svg'); }
-.card[data-rarity="4"][data-faction=inei]      { --frame: url('../art/ui/frame-inei-gold.svg'); }
-.card[data-rarity="4"][data-faction=kuzni]     { --frame: url('../art/ui/frame-kuzni-gold.svg'); }
-.card[data-rarity="4"][data-faction=nav]       { --frame: url('../art/ui/frame-nav-gold.svg'); }
-.card[data-rarity="4"][data-faction=neutral]   { --frame: url('../art/ui/frame-neutral-gold.svg'); }
+.card[data-faction=prirechye] { --fc: var(--f-prirechye); --frame: url('../web/art/ui/frame-prirechye.svg'); }
+.card[data-faction=inei]      { --fc: var(--f-inei);      --frame: url('../web/art/ui/frame-inei.svg'); }
+.card[data-faction=kuzni]     { --fc: var(--f-kuzni);     --frame: url('../web/art/ui/frame-kuzni.svg'); }
+.card[data-faction=nav]       { --fc: var(--f-nav);       --frame: url('../web/art/ui/frame-nav.svg'); }
+.card[data-rarity="4"][data-faction=prirechye] { --frame: url('../web/art/ui/frame-prirechye-gold.svg'); }
+.card[data-rarity="4"][data-faction=inei]      { --frame: url('../web/art/ui/frame-inei-gold.svg'); }
+.card[data-rarity="4"][data-faction=kuzni]     { --frame: url('../web/art/ui/frame-kuzni-gold.svg'); }
+.card[data-rarity="4"][data-faction=nav]       { --frame: url('../web/art/ui/frame-nav-gold.svg'); }
+.card[data-rarity="4"][data-faction=neutral]   { --frame: url('../web/art/ui/frame-neutral-gold.svg'); }
 .card__art { position: absolute; left: 7.2%; top: 11.43%; width: 85.6%; height: 44.57%; overflow: hidden; background: var(--paper-2); }
 .card__art img, .card__art svg { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card__frame { position: absolute; inset: 0; background: var(--frame) center / 100% 100% no-repeat; pointer-events: none; }
@@ -126,10 +126,10 @@ input[type=range] { accent-color: var(--red); }
   position: absolute; width: 22%; aspect-ratio: 1; display: grid; place-items: center;
   font: 800 1.9em/1 var(--font-title); background: center / contain no-repeat; transition: transform var(--t-mid) var(--ease-spring), color var(--t-mid);
 }
-.card__cost { left: -2.4%; top: -1.7%; background-image: url('../art/ui/cost.svg'); color: var(--ink); padding-bottom: .05em; }
-.card__atk  { left: -1.6%; bottom: -1.4%; background-image: url('../art/ui/atk.svg'); color: var(--card-paper); }
-.card__hp   { right: -1.6%; bottom: -1.4%; background-image: url('../art/ui/hp.svg'); color: var(--card-paper); padding-bottom: .15em; }
-.card__dur  { right: -1.6%; bottom: -1.4%; background-image: url('../art/ui/dur.svg'); color: var(--ink); padding-top: .4em; }
+.card__cost { left: -2.4%; top: -1.7%; background-image: url('../web/art/ui/cost.svg'); color: var(--ink); padding-bottom: .05em; }
+.card__atk  { left: -1.6%; bottom: -1.4%; background-image: url('../web/art/ui/atk.svg'); color: var(--card-paper); }
+.card__hp   { right: -1.6%; bottom: -1.4%; background-image: url('../web/art/ui/hp.svg'); color: var(--card-paper); padding-bottom: .15em; }
+.card__dur  { right: -1.6%; bottom: -1.4%; background-image: url('../web/art/ui/dur.svg'); color: var(--ink); padding-top: .4em; }
 .card[data-type=spell] .card__atk, .card[data-type=spell] .card__hp, .card[data-type=relic] .card__atk, .card[data-type=relic] .card__hp { display: none; }
 .card__name {
   position: absolute; left: 8%; right: 8%; top: 57.6%; height: 7.4%; display: grid; place-items: center; text-align: center;
@@ -153,7 +153,7 @@ input[type=range] { accent-color: var(--red); }
 
 /* Рубашка */
 .card.is-back > * { display: none; }
-.card.is-back { background: url('../art/ui/card-back.svg') center / 100% 100% no-repeat; }
+.card.is-back { background: url('../web/art/ui/card-back.svg') center / 100% 100% no-repeat; }
 
 /* Состояния */
 .card.is-playable { filter: drop-shadow(0 0 .35em rgba(224,161,58,.95)) drop-shadow(0 .25em .2em rgba(43,33,24,.35)); }
@@ -165,7 +165,7 @@ input[type=range] { accent-color: var(--red); }
 .card.is-frozen { filter: drop-shadow(0 0 .3em rgba(159,208,240,.9)); }
 .card.has-ward::before { content: ''; position: absolute; inset: -5%; border-radius: 12%; border: .14em solid rgba(242,211,122,.9); box-shadow: 0 0 .5em rgba(242,211,122,.7), inset 0 0 .5em rgba(242,211,122,.5); pointer-events: none; animation: ward-shimmer 2.4s ease-in-out infinite; }
 .card.has-guard { box-shadow: 0 .18em 0 .1em var(--ink); border-radius: 6%/4.3%; }
-.card.has-guard .card__frame::after { content: ''; position: absolute; left: 50%; bottom: -9%; width: 26%; aspect-ratio: 1; transform: translateX(-50%); background: url('../art/ui/hp.svg') center / contain no-repeat; filter: hue-rotate(160deg) saturate(.5); }
+.card.has-guard .card__frame::after { content: ''; position: absolute; left: 50%; bottom: -9%; width: 26%; aspect-ratio: 1; transform: translateX(-50%); background: url('../web/art/ui/hp.svg') center / contain no-repeat; filter: hue-rotate(160deg) saturate(.5); }
 .card.is-silenced .card__text { text-decoration: line-through; opacity: .6; }
 
 /* ── Рука: веер ── */

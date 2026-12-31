@@ -25,7 +25,7 @@ function bindHeroes(r, f) { const show = () => { const h = db.heroes[myHero()]; 
 
 // ---- меню
 function menu() {
-  leaveTable(); screen("menu", `<div class="title"><small>Летопись троп</small><h1>Хроники<br>Эльтара</h1></div><div class="m-art">${art("hero_" + myHero())}</div>
+  leaveTable(); screen("menu", `<div class="title"><small>Летопись троп</small><h1>Хроники<br>Эльтара</h1></div>
     <nav><button class="btn big" data-go="solo">Одиночная игра</button><button class="btn big" data-go="wifi">Игра по Wi-Fi</button><div class="row"><button class="btn ghost" data-go="decks">Колоды</button><button class="btn ghost" data-go="rules">Как играть</button></div><div class="row"><button class="btn ghost" data-go="settings">Настройки</button><button class="btn ghost" data-go="quit">Выход</button></div></nav><div class="upd"></div>`, null);
   const go = { solo, wifi, decks, rules, settings, quit }; $$("[data-go]", app).forEach((b) => (b.onclick = () => go[b.dataset.go]())); showUpd();
 }

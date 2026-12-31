@@ -1,10 +1,11 @@
-// Звук. Файлы берутся по списку content/audio.json; чего там нет — озвучивается коротким синтезом, чтобы игра не была немой.
+// Звук. Файлы берутся по списку audio/sounds.json; чего там нет — озвучивается коротким синтезом, чтобы игра не была немой.
 import { store } from "./util.js";
+const NAME = { tap: "ui_click", pick: "select", play: "card_play", hit: "hurt", hero: "hurt", swing: "attack", turn: "your_turn", foeturn: "turn", win: "victory", lose: "defeat", nope: "error" }; // наши события → имена в списке
 let ctx, sfx, map = {}, buf = {}, music = null, want = null;
 const vol = (k) => store.get(k, k === "music" ? 0.45 : 0.8);
-export async function initSound() { try { const r = await fetch("content/audio.json"); if (r.ok) map = await r.json(); } catch {}
+export async function initSound() { try { const r = await fetch("audio/sounds.json"); if (r.ok) map = await r.json(); } catch {}
   addEventListener("pointerdown", unlock, { capture: true }); }
-function unlock() { if (!ctx) { ctx = new AudioContext(); sfx = ctx.createGain(); sfx.connect(ctx.destination); applyVolume(); for (const [k, v] of Object.entries(map.sfx || {})) load(k, v); } if (ctx.state === "suspended") ctx.resume(); if (want) playMusic(want); }
+function unlock() { if (!ctx) { ctx = new AudioContext(); sfx = ctx.createGain(); sfx.connect(ctx.destination); applyVolume(); for (const [k, v] of Object.entries(map.sfx || {})) load(k, v.file); } if (ctx.state === "suspended") ctx.resume(); if (want) playMusic(want); }
 async function load(k, v) { for (const f of [].concat(v)) try { const r = await fetch(f); if (r.ok) (buf[k] ??= []).push(await ctx.decodeAudioData(await r.arrayBuffer())); } catch {} }
 export function applyVolume() { if (sfx) sfx.gain.value = vol("sfx") ** 1.5; if (music) music.volume = vol("music") ** 1.5; }
 export function playMusic(k) { want = k; const f = map.music?.[k]; if (!ctx || music?.key === k) return; if (music) { music.pause(); music = null; } if (!f) return; music = new Audio([].concat(f)[Math.floor(Math.random() * [].concat(f).length)]); music.key = k; music.loop = true; applyVolume(); music.play().catch(() => { music = null; }); }
@@ -18,4 +19,4 @@ const SYN = {
   death: () => { noise(0.35, 700, 0.6, 0.35, 0, 120); tone(120, 45, 0.35, "sine", 0.35); }, buff: () => { tone(330, 495, 0.2, "triangle", 0.2); }, ward: () => tone(900, 1200, 0.18, "triangle", 0.18), spell: () => { noise(0.35, 500, 1.2, 0.25, 0, 3200); tone(300, 620, 0.3, "sine", 0.14); },
   turn: () => { tone(294, 294, 0.5, "triangle", 0.22); tone(440, 440, 0.6, "triangle", 0.18, 0.12); }, win: () => [294, 370, 440, 587].forEach((f, i) => tone(f, f, 0.7, "triangle", 0.22, i * 0.14)), lose: () => [330, 294, 247, 196].forEach((f, i) => tone(f, f * 0.99, 0.8, "triangle", 0.2, i * 0.2)),
 };
-export function play(k) { if (!ctx || vol("sfx") <= 0) return; const b = buf[k]; if (b?.length) { const s = ctx.createBufferSource(); s.buffer = b[Math.floor(Math.random() * b.length)]; s.connect(sfx); s.start(); } else SYN[k]?.(); }
+export function play(k) { if (!ctx || vol("sfx") <= 0) return; const f = NAME[k] || k, b = buf[f]; if (b?.length) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b[Math.floor(Math.random() * b.length)]; g.gain.value = map.sfx[f].vol ?? 1; s.connect(g).connect(sfx); s.start(); } else SYN[k]?.(); }

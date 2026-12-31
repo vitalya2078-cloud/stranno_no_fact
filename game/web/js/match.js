@@ -9,8 +9,8 @@ export class Match {
     Object.assign(this, { root, db, send, onExit, again }); this.q = []; this.busy = false; this.v = null; this.sel = null; this.wait = null; this.ended = false;
     root.innerHTML = `<div class="match"><div class="chips"></div><div class="side foe"><div class="hero"></div><div class="hinfo"></div><button class="m-menu" aria-label="Меню">☰</button></div>
       <div class="lanes foe-l"></div><div class="mid"><i></i><span class="say"></span><i></i></div><div class="lanes my-l"></div>
-      <div class="side me"><div class="hero"></div><button class="power"></button><div class="res"><div class="sparks"></div><div class="tleft"></div></div><button class="fire" aria-label="Сжечь карту">${fire}<b>+1</b></button><button class="end"></button></div>
-      <div class="tip"></div><div class="hand"></div><svg class="arrow"><path/></svg></div>`;
+      <div class="side me"><div class="hero"></div><button class="power"></button><button class="fire" aria-label="Сжечь карту">${fire}<b>+1</b></button><button class="end"></button></div>
+      <div class="res"><div class="sparks"></div><div class="tleft"></div></div><div class="tip"></div><div class="hand"></div><svg class="arrow"><path/></svg></div>`;
     this.el = $(".match", root); this.el.addEventListener("pointerdown", (e) => this.down(e)); this.el.addEventListener("contextmenu", (e) => e.preventDefault());
     $(".m-menu", root).onclick = () => this.menu(); $(".end", root).onclick = () => this.endTurn(); $(".power", root).onclick = () => this.power(); $(".fire", root).onclick = () => this.burn();
     this.clock = setInterval(() => this.tick(), 250);
@@ -38,13 +38,13 @@ export class Match {
   hero(p) { const x = this.v.players[p]; return `<div class="face f-${esc(this.db.heroes[x.hero].faction)}" data-h="${p}">${art("hero_" + x.hero, "unit")}</div><div class="hp${x.hp <= 8 ? " low" : ""}"><b>${Math.max(0, x.hp)}</b></div>`; }
   render() {
     const v = this.v; if (!v) return; const me = v.players[this.me], t = this.topSeat(), foe = v.players[t], H = this.db.heroes[me.hero]; this.top = t;
-    this.el.classList.toggle("mine", this.myTurn); this.el.classList.toggle("fallen", !me.alive);
+    this.el.classList.toggle("mine", this.myTurn); this.el.classList.toggle("fallen", !me.alive); this.el.classList.toggle("many", v.players.length > 2);
     const many = v.players.length > 2, target = foeOf(v, this.me), next = v.players.findIndex((x, i) => i !== this.me && x.alive && foeOf(v, i) === this.me);
     this.$(".chips").innerHTML = many ? v.players.map((x, i) => i === this.me ? "" : `<button class="chip f-${esc(this.db.heroes[x.hero].faction)}${i === t ? " on" : ""}${i === v.active ? " act" : ""}${x.alive ? "" : " out"}${x.team === me.team ? " ally" : ""}" data-chip="${i}"><span>${esc(x.name)}</span><b data-h2="${i}">${x.alive ? x.hp : "✕"}</b><small>${!x.alive ? "выбыл" : x.team === me.team ? "союзник" : i === target && i === next ? "ты бьёшь · бьёт тебя" : i === target ? "ты бьёшь" : i === next ? "бьёт тебя" : ""}</small></button>`).join("") : "";
     this.$(".foe .hero").innerHTML = this.hero(t);
     this.$(".hinfo").innerHTML = `<b>${esc(foe.name)}${foe.away ? " · нет связи" : ""}</b><small>${esc(this.db.heroes[foe.hero].name)}</small><div class="cnt"><span title="Искры"><i class="dia"></i>${foe.sparks}</span><span title="Карт в руке"><i class="bk"></i>${foe.handN}</span><span title="Карт в колоде"><i class="bk pile"></i>${foe.deck}</span></div>`;
     this.$(".foe-l").innerHTML = this.lanes(t); this.$(".my-l").innerHTML = this.lanes(this.me); this.$(".me .hero").innerHTML = this.hero(this.me);
-    this.$(".sparks").innerHTML = Array.from({ length: this.db.rules.bank }, (_, i) => `<i class="dia${i < me.sparks ? " on" : ""}"></i>`).join("");
+    this.$(".sparks").innerHTML = Array.from({ length: this.db.rules.bank }, (_, i) => `<i class="spark${i < me.sparks ? " on" : ""}"></i>`).join("") + `<b>${me.sparks}</b>`;
     const pw = this.$(".power"); pw.innerHTML = `<b>${esc(H.power.name)}</b><small><i class="dia"></i>${H.power.cost}</small>`; pw.className = "power" + (me.power ? " used" : this.myTurn && me.sparks >= H.power.cost ? " can" : "") + (this.sel?.power ? " sel" : "");
     this.$(".fire").classList.toggle("can", this.myTurn && !me.burned && me.hand.length > 0);
     const e = this.$(".end"); e.textContent = v.over ? "Конец" : this.myTurn ? "Закончить ход" : "Ход врага"; if (!this.myTurn && !v.over && foe.team !== v.players[v.active].team) e.textContent = "Ждём"; e.classList.toggle("can", this.myTurn); e.classList.toggle("glow", this.myTurn && !this.anyMove());
@@ -69,7 +69,7 @@ export class Match {
     if (s?.power) { const p = this.db.heroes[this.v.players[this.me].hero].power; h = `<b>${esc(p.name)}</b> ${esc(fxText(p.fx, this.db, p.target))} <u>Выбери цель</u>`; }
     else if (s) { const c = this.card(s.u); if (c) { const need = c.type !== "spell" && s.lane === undefined ? (c.cost > this.v.players[this.me].sparks ? "Не хватает искр — можно сжечь" : "Выбери тропу") : c.target ? "Выбери цель" : "Нажми на поле, чтобы сыграть"; h = `<u>${need}</u>`; } }
     t.innerHTML = h; t.classList.toggle("on", !!h); }
-  select(s) { this.sel = s; $$(".inhand", this.el).forEach((e) => e.classList.toggle("sel", +e.dataset.card === s?.u)); this.$(".power").classList.toggle("sel", !!s?.power); this.marks(); if (s) snd("tap"); }
+  select(s) { this.sel = s; $$(".inhand", this.el).forEach((e) => e.classList.toggle("sel", +e.dataset.card === s?.u)); this.$(".power").classList.toggle("sel", !!s?.power); this.marks(); if (s) snd("pick"); }
   act(a) { if (!this.free) return; this.sel = null; this.wait = true; setTimeout(() => { this.wait = null; }, 2500); this.send({ t: "act", a }); }
   /** Продолжить розыгрыш выбранной карты: тропа → цель → отправка */
   commit(x = {}) { const s = this.sel; if (!s || !this.free) return; Object.assign(s, x);
@@ -79,7 +79,7 @@ export class Match {
     if (c.type !== "spell" && s.lane === undefined) return this.marks();
     if (c.target && !s.target) { const t = this.targets(); if (t.length) return this.marks(); if (c.type === "spell") { this.nope("Нет подходящей цели"); return this.select(null); } }
     this.act({ t: "play", u: s.u, lane: s.lane, target: s.target }); }
-  nope(t) { toast(t); buzz(25); }
+  nope(t) { toast(t); buzz(25); snd("nope"); }
   power() { if (!this.v) return; const me = this.v.players[this.me], H = this.db.heroes[me.hero], p = H.power;
     if (!this.free || me.power || me.sparks < p.cost) { modal(`<div class="pinfo">${art("hero_" + me.hero, "unit")}<h3>${esc(p.name)}</h3><p>${esc(fxText(p.fx, this.db, p.target))}</p><small>Стоит ${p.cost} искры, раз за ход.${me.power ? " Уже использовано." : ""}</small></div>`); return; }
     if (this.sel?.power) return this.select(null);
@@ -139,12 +139,12 @@ export class Match {
     for (const e of ev) { if (this.dead) return; const el = e.u !== undefined ? this.uEl(e.u) : null;
       switch (e.e) {
         case "play": { if (e.p === this.me) this.$(`[data-card="${e.card.u}"]`)?.remove(); const c = this.db.cards[e.card.id]; snd(c.type === "spell" ? "spell" : "play"); await this.showCard(c, e.p); break; }
-        case "burn": { snd("burn"); if (e.p === this.me) { const x = this.$(`[data-card="${e.card.u}"]`); this.embers(x || this.$(".fire"), 18); await this.anim(x, [{ filter: "none", opacity: 1 }, { filter: "sepia(1) saturate(5) brightness(1.4)", opacity: 0, translate: "0 -60px" }], { duration: 380 }); x?.remove(); } else { this.float(this.hEl(e.p), "сжёг карту", "note"); await this.showCard(this.db.cards[e.card.id], e.p); } break; }
+        case "burn": { snd("burn"); if (e.p === this.me) $$(".sparks .spark", this.el).forEach((x, i) => x.classList.toggle("on", i < e.now)); if (e.p === this.me) { const x = this.$(`[data-card="${e.card.u}"]`); this.embers(x || this.$(".fire"), 18); await this.anim(x, [{ filter: "none", opacity: 1 }, { filter: "sepia(1) saturate(5) brightness(1.4)", opacity: 0, translate: "0 -60px" }], { duration: 380 }); x?.remove(); } else { this.float(this.hEl(e.p), "сжёг карту", "note"); await this.showCard(this.db.cards[e.card.id], e.p); } break; }
         case "summon": { const x = e.unit, c = this.db.cards[x.id], n = this.drop(e.p, e.l, unitHtml(c, x, x.atk, x.kw)); if (n) { snd("play"); await this.anim(n, [{ transform: "translateY(-26px) scale(1.18)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 230, easing: "cubic-bezier(.3,1.5,.6,1)" }); } break; }
         case "replace": this.drop(e.p, e.l, `<div class="slot"></div>`); break;
         case "relic": { const ln = this.$(`.lane[data-p="${e.p}"][data-l="${e.l}"]`); if (ln) { ln.querySelector(".relic")?.remove(); ln.insertAdjacentHTML("afterbegin", `<div class="relic">${art(e.id, "relic")}</div>`); await this.anim(ln.firstElementChild, [{ scale: 1.8, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 260 }); } break; }
-        case "attack": { const a = this.uEl(e.u), t = e.t !== undefined ? this.uEl(e.t) : this.hEl(e.h); if (a && t) { const r = a.getBoundingClientRect(), q = t.getBoundingClientRect(), dx = (q.left + q.width / 2 - r.left - r.width / 2) * 0.62, dy = (q.top + q.height / 2 - r.top - r.height / 2) * 0.62; a.style.zIndex = 5; await this.anim(a, [{ transform: "none" }, { transform: `translate(${-dx * 0.12}px,${-dy * 0.12}px) scale(1.06)`, offset: 0.45 }, { transform: `translate(${dx}px,${dy}px) scale(1.04)` }], { duration: 290, easing: "ease-in" }); this.anim(a, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 230, easing: "ease-out" }).then(() => { a.style.zIndex = ""; }); } break; }
-        case "dmg": { const t = el || (e.h !== undefined ? this.hEl(e.h) : null); if (!t) break; this.float(t, "−" + e.n, "dmg"); this.shake(t, e.h !== undefined ? 8 : 5); if (e.h !== undefined) { snd("hero"); const b = t.querySelector(".hp b,[data-h2]"); if (b) b.textContent = Math.max(0, e.hp); if (e.h === this.me) { buzz(40); this.el.classList.add("hurt"); setTimeout(() => this.el.classList.remove("hurt"), 260); } } else { snd("hit"); this.setStat(e.u, ".c-hp", e.hp); } await sleep(170 * S); break; }
+        case "attack": { snd("swing"); const a = this.uEl(e.u), t = e.t !== undefined ? this.uEl(e.t) : this.hEl(e.h); if (a && t) { const r = a.getBoundingClientRect(), q = t.getBoundingClientRect(), dx = (q.left + q.width / 2 - r.left - r.width / 2) * 0.62, dy = (q.top + q.height / 2 - r.top - r.height / 2) * 0.62; a.style.zIndex = 5; await this.anim(a, [{ transform: "none" }, { transform: `translate(${-dx * 0.12}px,${-dy * 0.12}px) scale(1.06)`, offset: 0.45 }, { transform: `translate(${dx}px,${dy}px) scale(1.04)` }], { duration: 290, easing: "ease-in" }); this.anim(a, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 230, easing: "ease-out" }).then(() => { a.style.zIndex = ""; }); } break; }
+        case "dmg": { const t = el || (e.h !== undefined ? this.hEl(e.h) : null); if (!t) break; this.float(t, "−" + e.n, "dmg"); this.shake(t, e.h !== undefined ? 8 : 5); if (e.h !== undefined) { snd("hero"); const b = t.querySelector(".hp b,[data-h2]"); if (b) b.textContent = Math.max(0, e.hp); if (e.h === this.me) { if (e.hp <= 8 && e.hp > 0 && e.hp + e.n > 8) snd("tension"); buzz(40); this.el.classList.add("hurt"); setTimeout(() => this.el.classList.remove("hurt"), 260); } } else { snd("hit"); this.setStat(e.u, ".c-hp", e.hp); } await sleep(170 * S); break; }
         case "heal": { const t = el || this.hEl(e.h); this.float(t, "+" + e.n, "heal"); snd("heal"); if (e.h !== undefined) { const b = t?.querySelector(".hp b,[data-h2]"); if (b) b.textContent = e.hp; } else this.setStat(e.u, ".c-hp", e.hp); await sleep(180 * S); break; }
         case "death": case "destroy": if (e.e === "destroy") { this.shake(el, 4); break; } if (el) { snd("death"); this.embers(el, 10, "ink"); await this.anim(el, [{ opacity: 1, filter: "none" }, { opacity: 0, filter: "grayscale(1) blur(3px)", scale: 0.86 }], { duration: 300 }); el.outerHTML = `<div class="slot"></div>`; } break;
         case "bounce": if (el) { await this.anim(el, [{ opacity: 1 }, { opacity: 0, translate: "0 40px" }], { duration: 240 }); el.outerHTML = `<div class="slot"></div>`; } break;
@@ -161,9 +161,9 @@ export class Match {
         case "discard": this.float(this.hEl(e.p), `Сгорела: ${this.db.cards[e.card.id].name}`, "note"); snd("burn"); if (e.p === this.me) this.$(`[data-card="${e.card.u}"]`)?.remove(); await sleep(450 * S); break;
         case "fatigue": this.float(this.hEl(e.p), "Колода пуста", "note"); await sleep(250 * S); break;
         case "shatter": { const r = this.$(`.lane[data-p="${e.p}"][data-l="${e.l}"] .relic`); if (r) { snd("death"); await this.anim(r, [{ opacity: 1 }, { opacity: 0, scale: 1.5, rotate: "12deg" }], { duration: 220 }); r.remove(); } break; }
-        case "spark": case "coin": if (e.p === this.me) $$(".sparks .dia", this.el).forEach((x, i) => x.classList.toggle("on", i < e.now)); break;
+        case "spark": case "coin": if (e.p === this.me) { $$(".sparks .spark", this.el).forEach((x, i) => x.classList.toggle("on", i < e.now)); this.$(".sparks b").textContent = e.now; snd("spark"); } break;
         case "fallen": this.float(this.hEl(e.p), "Глава окончена", "note"); snd("death"); this.embers(this.hEl(e.p), 20); await sleep(500 * S); break;
-        case "turn": { this.v.active = e.p; if (e.p === this.me) { snd("turn"); buzz(20); await this.banner("Твой ход"); } else { this.$(".say").textContent = `Ходит ${this.v.players[e.p].name}`; this.el.classList.remove("mine"); await sleep(120 * S); }
+        case "turn": { this.v.active = e.p; if (e.p === this.me) { snd("turn"); buzz(20); await this.banner("Твой ход"); } else { snd("foeturn"); this.$(".say").textContent = `Ходит ${this.v.players[e.p].name}`; this.el.classList.remove("mine"); await sleep(120 * S); }
           if (this.v.players.length > 2 && this.top !== this.topSeat()) { const k = ev.slice(ev.indexOf(e)); if (k.length) this.softSwap(); } break; }
       } } }
   softSwap() { this.top = this.topSeat(); this.$(".foe .hero").innerHTML = this.hero(this.top); this.$(".foe-l").innerHTML = this.lanes(this.top); }

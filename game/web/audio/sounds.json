@@ -20,5 +20,5 @@
   "reward":    { "file": "audio/reward.ogg",    "vol": 0.8, "when": "награда/новая карта (на будущее)" },
   "tension":   { "file": "audio/tension.ogg",   "vol": 0.5, "when": "у Летописца ≤ 8 здоровья, один раз" }
  },
- "music": null
+ "music": { "menu": "audio/music_menu.ogg", "battle": "audio/music_battle.ogg" }
 }

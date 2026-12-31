@@ -28,7 +28,7 @@ const TARGET = { enemy: ["вражескому существу", "вражес�
 const sg = (n) => (n > 0 ? "+" + n : "−" + Math.abs(n));
 
 function one(f, db, tk, again) {
-  const who = (k) => (f.to === "target" && again ? ["ей же", "неё же"][k] : f.to === "target" && tk ? TARGET[tk][k] : (T[f.to] || ["", ""])[k]);
+  const who = (k) => (f.to === "target" && again ? ["ему же", "него же"][k] : f.to === "target" && tk ? TARGET[tk][k] : (T[f.to] || ["", ""])[k]);
   const dyn = typeof f.n === "string", n = f.n ?? 1, by = dyn ? (f.n === "atk" ? ", " + NUM.atk : " " + NUM[f.n]) : "";
   switch (f.do) {
     case "damage": return `${dyn ? (f.n === "atk" ? "урон" : "1 урон") : n === 1 ? "1 урон" : n + " урона"} ${who(0)}${by}`;
