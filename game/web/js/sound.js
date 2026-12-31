@@ -1,14 +1,15 @@
 // Звук. Файлы берутся по списку audio/sounds.json; чего там нет — озвучивается коротким синтезом, чтобы игра не была немой.
-import { store } from "./util.js";
+import { store } from "./util.js"; import { inApp } from "./net.js";
 const NAME = { tap: "ui_click", pick: "select", play: "card_play", hit: "hurt", hero: "hurt", swing: "attack", turn: "your_turn", foeturn: "turn", win: "victory", lose: "defeat", nope: "error" }; // наши события → имена в списке
 let ctx, sfx, map = {}, buf = {}, music = null, want = null;
 const vol = (k) => store.get(k, k === "music" ? 0.45 : 0.8);
 export async function initSound() { try { const r = await fetch("audio/sounds.json"); if (r.ok) map = await r.json(); } catch {}
-  addEventListener("pointerdown", unlock, { capture: true }); }
+  addEventListener("pointerdown", unlock, { capture: true }); if (inApp) unlock(); } // в приложении звук разрешён сразу, браузер ждёт касания
 function unlock() { if (!ctx) { ctx = new AudioContext(); sfx = ctx.createGain(); sfx.connect(ctx.destination); applyVolume(); for (const [k, v] of Object.entries(map.sfx || {})) load(k, v.file); } if (ctx.state === "suspended") ctx.resume(); if (want) playMusic(want); }
 async function load(k, v) { for (const f of [].concat(v)) try { const r = await fetch(f); if (r.ok) (buf[k] = buf[k] || []).push(await ctx.decodeAudioData(await r.arrayBuffer())); } catch {} }
-export function applyVolume() { if (sfx) sfx.gain.value = vol("sfx") ** 1.5; if (music) music.volume = vol("music") ** 1.5; }
-export function playMusic(k) { want = k; const f = map.music?.[k]; if (!ctx || music?.key === k) return; if (music) { music.pause(); music = null; } if (!f) return; music = new Audio([].concat(f)[Math.floor(Math.random() * [].concat(f).length)]); music.key = k; music.loop = true; applyVolume(); music.play().catch(() => { music = null; }); }
+export function applyVolume() { if (sfx) sfx.gain.value = vol("sfx") ** 1.5; if (music) music.volume = fade * vol("music") ** 1.5; }
+let fade = 1, ft; function fadeIn() { clearInterval(ft); fade = 0; applyVolume(); ft = setInterval(() => { fade = Math.min(1, fade + 0.04); applyVolume(); if (fade >= 1) clearInterval(ft); }, 50); }
+export function playMusic(k) { want = k; const f = map.music?.[k]; if (music?.key === k) return; if (music) { music.pause(); music = null; } if (!f) return; music = new Audio([].concat(f)[Math.floor(Math.random() * [].concat(f).length)]); music.key = k; music.loop = true; fadeIn(); const m = music; m.play().catch(() => { if (music === m && !document.hidden) music = null; }); }
 export function hush(on) { if (on) { music?.pause(); } else if (music) music.play().catch(() => {}); }
 function tone(f0, f1, d, type = "sine", g = 0.3, at = 0) { const t = ctx.currentTime + at, o = ctx.createOscillator(), a = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + d); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(a).connect(sfx); o.start(t); o.stop(t + d + 0.02); }
 function noise(d, f, q = 1, g = 0.3, at = 0, f1 = f) { const t = ctx.currentTime + at, n = Math.ceil(ctx.sampleRate * d), b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(), l = ctx.createBiquadFilter(), a = ctx.createGain(); s.buffer = b; l.type = "bandpass"; l.Q.value = q; l.frequency.setValueAtTime(f, t); l.frequency.exponentialRampToValueAtTime(f1, t + d); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(l).connect(a).connect(sfx); s.start(t); }

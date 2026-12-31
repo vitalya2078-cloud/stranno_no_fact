@@ -1,11 +1,11 @@
 {
- "notes": "Артефакты теперь маленькие карточки с подписью, сколько ходов осталось, и короткая подсказка при первом артефакте.",
+ "notes": "Музыка начинается сразу при запуске, без касания.",
  "web": {
-  "v": 2,
+  "v": 3,
   "minApk": 1,
-  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/web-2.zip",
-  "sha256": "620faa24aa0599057c7388770da43b745ed5dae4191f28a1fbe10faf9a7f5105",
-  "size": 1815753
+  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/web-3.zip",
+  "sha256": "6ebd77cf66fef7ab6d987a80aa8700c531af4db76ec20aede0c30e48bb0d5a5a",
+  "size": 1815945
  },
  "apk": {
   "code": 1,
