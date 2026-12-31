@@ -1,0 +1,1685 @@
+{
+ "version": 1,
+ "factions": {
+  "prirechye": {
+   "name": "Приречье",
+   "color": "#3E7666",
+   "accent": "#C9962E",
+   "motto": "Кто в кругу, тот не замёрзнет."
+  },
+  "inei": {
+   "name": "Северный Предел",
+   "color": "#4F7391",
+   "accent": "#DCE6EC",
+   "motto": "Холод помнит без жалости."
+  },
+  "kuzni": {
+   "name": "Кузни Искры",
+   "color": "#B8321F",
+   "accent": "#E0A13A",
+   "motto": "Всё, что сгорело, — уже металл."
+  },
+  "nav": {
+   "name": "Навь",
+   "color": "#4A3B57",
+   "accent": "#8FA36A",
+   "motto": "Забытое возвращается."
+  },
+  "neutral": {
+   "name": "Странники",
+   "color": "#6B5A45",
+   "accent": "#C9962E",
+   "motto": "Дорога пишет сама."
+  }
+ },
+ "cards": [
+  {
+   "id": "pr_rybak",
+   "name": "Рыбак с острогой",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 1,
+   "target": "enemy",
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "target",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Щука сама себя не поймает.",
+   "art": "pr_rybak"
+  },
+  {
+   "id": "pr_buyan",
+   "name": "Пёс Буян",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 1,
+   "kw": [
+    "rush"
+   ],
+   "flavor": "Лает на лёд, будто знает, что под ним.",
+   "art": "pr_buyan"
+  },
+  {
+   "id": "pr_grebec",
+   "name": "Гребец с переправы",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 3,
+   "flavor": "Перевезёт хоть на тот берег. Только не на этот.",
+   "art": "pr_grebec"
+  },
+  {
+   "id": "pr_veda",
+   "name": "Знахарка Веда",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 2,
+   "rarity": 2,
+   "atk": 1,
+   "hp": 3,
+   "fx": {
+    "dusk": [
+     {
+      "do": "heal",
+      "to": "allAllies",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Ромашка, зверобой и доброе слово.",
+   "art": "pr_veda"
+  },
+  {
+   "id": "pr_ratibor",
+   "name": "Ратибор Следопыт",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 3,
+   "rarity": 3,
+   "atk": 3,
+   "hp": 2,
+   "kw": [
+    "ranged"
+   ],
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "opposite",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Однажды он замёрз насмерть. Не помогло.",
+   "art": "pr_ratibor"
+  },
+  {
+   "id": "pr_plotogony",
+   "name": "Плотогоны",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 4,
+   "fx": {
+    "play": [
+     {
+      "do": "buff",
+      "to": "adjacent",
+      "atk": 1,
+      "hp": 0
+     }
+    ]
+   },
+   "flavor": "Один толкает, двое поют.",
+   "art": "pr_plotogony"
+  },
+  {
+   "id": "pr_fonarshik",
+   "name": "Фонарщик с маяка",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 5,
+   "kw": [
+    "guard"
+   ],
+   "flavor": "Пока горит фонарь, лодки знают дорогу домой.",
+   "art": "pr_fonarshik"
+  },
+  {
+   "id": "pr_druzhinnik",
+   "name": "Дружинник Приречья",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 4,
+   "rarity": 1,
+   "atk": 4,
+   "hp": 4,
+   "kw": [
+    "ward"
+   ],
+   "flavor": "Щит расписан детскими ладошками.",
+   "art": "pr_druzhinnik"
+  },
+  {
+   "id": "pr_melnik",
+   "name": "Старый мельник",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 4,
+   "rarity": 2,
+   "atk": 3,
+   "hp": 5,
+   "fx": {
+    "dawn": [
+     {
+      "do": "spark",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Река крутит колесо, колесо крутит искры.",
+   "art": "pr_melnik"
+  },
+  {
+   "id": "pr_shodka",
+   "name": "Сходка у колодца",
+   "type": "spell",
+   "faction": "prirechye",
+   "cost": 2,
+   "rarity": 1,
+   "fx": {
+    "play": [
+     {
+      "do": "draw",
+      "n": 2
+     }
+    ]
+   },
+   "flavor": "Новости у колодца быстрее гонцов.",
+   "art": "pr_shodka"
+  },
+  {
+   "id": "pr_pesnya",
+   "name": "Летняя песня",
+   "type": "spell",
+   "faction": "prirechye",
+   "cost": 3,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "heal",
+      "to": "allAllies",
+      "n": 4
+     },
+     {
+      "do": "heal",
+      "to": "myHero",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Змей вспомнил, что был рекой.",
+   "art": "pr_pesnya"
+  },
+  {
+   "id": "pr_ugli",
+   "name": "Горсть углей",
+   "type": "spell",
+   "faction": "prirechye",
+   "cost": 1,
+   "rarity": 1,
+   "target": "enemy",
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "target",
+      "n": 2
+     }
+    ],
+    "burn": [
+     {
+      "do": "damage",
+      "to": "randomEnemy",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Любава несла их в ладонях через весь лёд.",
+   "art": "pr_ugli"
+  },
+  {
+   "id": "pr_kolokol",
+   "name": "Колокол тревоги",
+   "type": "spell",
+   "faction": "prirechye",
+   "cost": 4,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "summon",
+      "card": "pr_opolchenec",
+      "n": 2
+     }
+    ]
+   },
+   "flavor": "Звон слышно до самого Заречья.",
+   "art": "pr_kolokol"
+  },
+  {
+   "id": "pr_ladya",
+   "name": "Расписная ладья",
+   "type": "relic",
+   "faction": "prirechye",
+   "cost": 3,
+   "rarity": 1,
+   "dur": 3,
+   "flavor": "Нос с конской головой, корма с петушиной.",
+   "art": "pr_ladya",
+   "aura": {
+    "atk": 1
+   }
+  },
+  {
+   "id": "pr_horovod",
+   "name": "Хоровод у костра",
+   "type": "relic",
+   "faction": "prirechye",
+   "cost": 2,
+   "rarity": 2,
+   "fx": {
+    "dawn": [
+     {
+      "do": "heal",
+      "to": "myHero",
+      "n": 2
+     }
+    ]
+   },
+   "dur": 3,
+   "flavor": "Кто в кругу, тот не замёрзнет.",
+   "art": "pr_horovod"
+  },
+  {
+   "id": "pr_medved",
+   "name": "Шатун из Заречья",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 6,
+   "rarity": 3,
+   "atk": 6,
+   "hp": 6,
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "opposite",
+      "n": 2
+     }
+    ]
+   },
+   "flavor": "Разбудили в январе. Зря.",
+   "art": "pr_medved"
+  },
+  {
+   "id": "pr_vodyanoy",
+   "name": "Хозяин реки",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 7,
+   "rarity": 4,
+   "atk": 6,
+   "hp": 8,
+   "fx": {
+    "play": [
+     {
+      "do": "bounce",
+      "to": "opposite"
+     },
+     {
+      "do": "heal",
+      "to": "myHero",
+      "n": 5
+     }
+    ]
+   },
+   "flavor": "Река помнит всех, кто в неё смотрелся.",
+   "art": "pr_vodyanoy"
+  },
+  {
+   "id": "pr_polovodye",
+   "name": "Половодье",
+   "type": "spell",
+   "faction": "prirechye",
+   "cost": 5,
+   "rarity": 3,
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "allEnemies",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Весной река берёт своё.",
+   "art": "pr_polovodye"
+  },
+  {
+   "id": "pr_opolchenec",
+   "name": "Ополченец",
+   "type": "unit",
+   "faction": "prirechye",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 2,
+   "kw": [
+    "guard"
+   ],
+   "flavor": "Вилы тоже оружие.",
+   "art": "pr_opolchenec",
+   "token": true
+  },
+  {
+   "id": "in_ineyka",
+   "name": "Инейка",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 2,
+   "target": "enemy",
+   "fx": {
+    "play": [
+     {
+      "do": "freeze",
+      "to": "target"
+     }
+    ]
+   },
+   "flavor": "Дует на окна — и на тебя.",
+   "art": "in_ineyka"
+  },
+  {
+   "id": "in_varg",
+   "name": "Морозный варг",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 2,
+   "kw": [
+    "rush"
+   ],
+   "flavor": "Воет так, что иней осыпается с елей.",
+   "art": "in_varg"
+  },
+  {
+   "id": "in_strazh",
+   "name": "Страж ледника",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 4,
+   "kw": [
+    "guard"
+   ],
+   "flavor": "Стоит здесь с тех пор, как замёрз.",
+   "art": "in_strazh"
+  },
+  {
+   "id": "in_garpiya",
+   "name": "Буранная гарпия",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 3,
+   "hp": 2,
+   "kw": [
+    "wings"
+   ],
+   "flavor": "Поёт вьюгой. Слушать не советуем.",
+   "art": "in_garpiya"
+  },
+  {
+   "id": "in_shchit",
+   "name": "Ледяной щит",
+   "type": "spell",
+   "faction": "inei",
+   "cost": 1,
+   "rarity": 1,
+   "target": "ally",
+   "fx": {
+    "play": [
+     {
+      "do": "kw",
+      "to": "target",
+      "add": "ward"
+     },
+     {
+      "do": "buff",
+      "to": "target",
+      "atk": 0,
+      "hp": 1
+     }
+    ]
+   },
+   "flavor": "Холодно, зато крепко.",
+   "art": "in_shchit"
+  },
+  {
+   "id": "in_vyuga",
+   "name": "Вьюга",
+   "type": "spell",
+   "faction": "inei",
+   "cost": 3,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "freeze",
+      "to": "allEnemies"
+     }
+    ]
+   },
+   "flavor": "Три дня никто не выходил из домов.",
+   "art": "in_vyuga"
+  },
+  {
+   "id": "in_oskolok",
+   "name": "Осколок с чужим знаком",
+   "type": "spell",
+   "faction": "inei",
+   "cost": 2,
+   "rarity": 2,
+   "target": "enemyOrHero",
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "target",
+      "n": 2
+     },
+     {
+      "do": "freeze",
+      "to": "target"
+     }
+    ]
+   },
+   "flavor": "Змея кто-то прислал.",
+   "art": "in_oskolok"
+  },
+  {
+   "id": "in_kuznec",
+   "name": "Кузнец инея",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 3,
+   "rarity": 2,
+   "atk": 2,
+   "hp": 4,
+   "fx": {
+    "play": [
+     {
+      "do": "buff",
+      "to": "allAllies",
+      "atk": 0,
+      "hp": 2
+     }
+    ]
+   },
+   "flavor": "Куёт без огня, молотом из звёздного льда.",
+   "art": "in_kuznec"
+  },
+  {
+   "id": "in_velikan",
+   "name": "Ледяной великан",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 6,
+   "rarity": 2,
+   "atk": 5,
+   "hp": 8,
+   "kw": [
+    "guard"
+   ],
+   "flavor": "Говорит голосом Королевы.",
+   "art": "in_velikan"
+  },
+  {
+   "id": "in_shaman",
+   "name": "Шаман вьюги",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 4,
+   "rarity": 2,
+   "atk": 3,
+   "hp": 4,
+   "fx": {
+    "dawn": [
+     {
+      "do": "freeze",
+      "to": "randomEnemy"
+     }
+    ]
+   },
+   "flavor": "Бубен из шкуры белого лося.",
+   "art": "in_shaman"
+  },
+  {
+   "id": "in_golem",
+   "name": "Ледяной голем",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 4,
+   "rarity": 1,
+   "atk": 3,
+   "hp": 6,
+   "flavor": "Тает только весной, и то неохотно.",
+   "art": "in_golem"
+  },
+  {
+   "id": "in_ilvir",
+   "name": "Илвир, Морозный Змей",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 7,
+   "rarity": 4,
+   "atk": 7,
+   "hp": 7,
+   "kw": [
+    "ward"
+   ],
+   "fx": {
+    "play": [
+     {
+      "do": "freeze",
+      "to": "allEnemies"
+     }
+    ]
+   },
+   "flavor": "Страж, сорвавшийся с цепи.",
+   "art": "in_ilvir"
+  },
+  {
+   "id": "in_korona",
+   "name": "Корона короля Аэрина",
+   "type": "relic",
+   "faction": "inei",
+   "cost": 4,
+   "rarity": 3,
+   "fx": {
+    "dawn": [
+     {
+      "do": "freeze",
+      "to": "opposite"
+     }
+    ]
+   },
+   "dur": 3,
+   "flavor": "Выкована изо льда, который не тает.",
+   "art": "in_korona"
+  },
+  {
+   "id": "in_resnicy",
+   "name": "Иней на ресницах",
+   "type": "spell",
+   "faction": "inei",
+   "cost": 0,
+   "rarity": 1,
+   "target": "enemy",
+   "fx": {
+    "play": [
+     {
+      "do": "freeze",
+      "to": "target"
+     },
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Моргнёшь — и уже зима.",
+   "art": "in_resnicy"
+  },
+  {
+   "id": "in_zov",
+   "name": "Зов Хребта",
+   "type": "spell",
+   "faction": "inei",
+   "cost": 4,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "summon",
+      "card": "in_varg",
+      "n": 2
+     }
+    ]
+   },
+   "flavor": "Горы отвечают воем.",
+   "art": "in_zov"
+  },
+  {
+   "id": "in_polynya",
+   "name": "Полынья",
+   "type": "spell",
+   "faction": "inei",
+   "cost": 5,
+   "rarity": 2,
+   "target": "enemy",
+   "fx": {
+    "play": [
+     {
+      "do": "destroy",
+      "to": "target"
+     }
+    ]
+   },
+   "flavor": "Чёрная вода не возвращает.",
+   "art": "in_polynya"
+  },
+  {
+   "id": "in_dozorny",
+   "name": "Северный дозорный",
+   "type": "unit",
+   "faction": "inei",
+   "cost": 5,
+   "rarity": 3,
+   "atk": 4,
+   "hp": 5,
+   "kw": [
+    "ranged"
+   ],
+   "fx": {
+    "play": [
+     {
+      "do": "freeze",
+      "to": "opposite"
+     }
+    ]
+   },
+   "flavor": "Стрелы с наконечниками из инея.",
+   "art": "in_dozorny"
+  },
+  {
+   "id": "ku_iskorka",
+   "name": "Искорка",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 1,
+   "kw": [
+    "rush"
+   ],
+   "fx": {
+    "burn": [
+     {
+      "do": "damage",
+      "to": "randomEnemy",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Отскочила от наковальни и решила жить.",
+   "art": "ku_iskorka"
+  },
+  {
+   "id": "ku_podmasterye",
+   "name": "Подмастерье кузнеца",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 2,
+   "fx": {
+    "burn": [
+     {
+      "do": "buff",
+      "to": "randomAlly",
+      "atk": 1,
+      "hp": 1
+     }
+    ]
+   },
+   "flavor": "Пока раздувает мехи. Однажды скуёт корону.",
+   "art": "ku_podmasterye"
+  },
+  {
+   "id": "ku_lisa",
+   "name": "Огненная лиса",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 3,
+   "hp": 2,
+   "flavor": "Хвост метёт — трава горит.",
+   "art": "ku_lisa"
+  },
+  {
+   "id": "ku_molotoboec",
+   "name": "Молотобоец",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 3,
+   "rarity": 2,
+   "atk": 3,
+   "hp": 3,
+   "fx": {
+    "attack": [
+     {
+      "do": "buff",
+      "to": "self",
+      "atk": 1,
+      "hp": 0
+     }
+    ]
+   },
+   "flavor": "Каждый удар звонче прежнего.",
+   "art": "ku_molotoboec"
+  },
+  {
+   "id": "ku_mehi",
+   "name": "Раздувала мехов",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 3,
+   "fx": {
+    "play": [
+     {
+      "do": "spark",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Ффух — и горн ревёт.",
+   "art": "ku_mehi"
+  },
+  {
+   "id": "ku_golem",
+   "name": "Искровой голем",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 5,
+   "rarity": 2,
+   "atk": 5,
+   "hp": 5,
+   "kw": [
+    "pierce"
+   ],
+   "fx": {
+    "burn": [
+     {
+      "do": "damage",
+      "to": "randomEnemy",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Внутри не сердце, а уголь.",
+   "art": "ku_golem"
+  },
+  {
+   "id": "ku_vyplesk",
+   "name": "Выплеск горна",
+   "type": "spell",
+   "faction": "kuzni",
+   "cost": 2,
+   "rarity": 1,
+   "target": "enemyOrHero",
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "target",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Осторожно, горячо.",
+   "art": "ku_vyplesk"
+  },
+  {
+   "id": "ku_dozhd",
+   "name": "Огненный дождь",
+   "type": "spell",
+   "faction": "kuzni",
+   "cost": 4,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "allEnemies",
+      "n": 2
+     },
+     {
+      "do": "damage",
+      "to": "enemyHero",
+      "n": 2
+     }
+    ]
+   },
+   "flavor": "Небо над Горнилом краснеет к беде.",
+   "art": "ku_dozhd"
+  },
+  {
+   "id": "ku_pereplavka",
+   "name": "Переплавка",
+   "type": "spell",
+   "faction": "kuzni",
+   "cost": 1,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "burnRandom"
+     },
+     {
+      "do": "draw",
+      "n": 2
+     }
+    ]
+   },
+   "flavor": "Старое в огонь, новое из огня.",
+   "art": "ku_pereplavka"
+  },
+  {
+   "id": "ku_nakovalnya",
+   "name": "Наковальня",
+   "type": "relic",
+   "faction": "kuzni",
+   "cost": 2,
+   "rarity": 1,
+   "dur": 3,
+   "flavor": "На ней ковали ещё деды.",
+   "art": "ku_nakovalnya",
+   "aura": {
+    "atk": 1,
+    "hp": 1
+   }
+  },
+  {
+   "id": "ku_zharovnya",
+   "name": "Жаровня",
+   "type": "relic",
+   "faction": "kuzni",
+   "cost": 3,
+   "rarity": 2,
+   "fx": {
+    "dawn": [
+     {
+      "do": "damage",
+      "to": "opposite",
+      "n": 2
+     }
+    ]
+   },
+   "dur": 3,
+   "flavor": "Угли шипят на тех, кто подойдёт.",
+   "art": "ku_zharovnya"
+  },
+  {
+   "id": "ku_master",
+   "name": "Мастер клинков",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 4,
+   "rarity": 2,
+   "atk": 4,
+   "hp": 3,
+   "target": "ally",
+   "fx": {
+    "play": [
+     {
+      "do": "buff",
+      "to": "target",
+      "atk": 2,
+      "hp": 0
+     }
+    ]
+   },
+   "flavor": "Его клинки помнят руку.",
+   "art": "ku_master"
+  },
+  {
+   "id": "ku_zlata",
+   "name": "Плавильщица Злата",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 4,
+   "rarity": 2,
+   "atk": 3,
+   "hp": 4,
+   "fx": {
+    "spell": [
+     {
+      "do": "damage",
+      "to": "randomEnemy",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Каждое слово заклинания — капля огня.",
+   "art": "ku_zlata"
+  },
+  {
+   "id": "ku_salamandra",
+   "name": "Саламандра Горнила",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 6,
+   "rarity": 3,
+   "atk": 5,
+   "hp": 5,
+   "kw": [
+    "rush"
+   ],
+   "fx": {
+    "burn": [
+     {
+      "do": "damage",
+      "to": "enemyHero",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Купается в горне, греется в лаве.",
+   "art": "ku_salamandra"
+  },
+  {
+   "id": "ku_dyhanie",
+   "name": "Второе дыхание горна",
+   "type": "spell",
+   "faction": "kuzni",
+   "cost": 3,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "spark",
+      "n": 2
+     },
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Остывшие угли вспыхивают снова.",
+   "art": "ku_dyhanie"
+  },
+  {
+   "id": "ku_strazh",
+   "name": "Пылающий страж",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 4,
+   "kw": [
+    "guard"
+   ],
+   "fx": {
+    "hurt": [
+     {
+      "do": "damage",
+      "to": "opposite",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Тронешь — обожжёшься.",
+   "art": "ku_strazh"
+  },
+  {
+   "id": "ku_zharptica",
+   "name": "Жар-птица",
+   "type": "unit",
+   "faction": "kuzni",
+   "cost": 7,
+   "rarity": 4,
+   "atk": 6,
+   "hp": 6,
+   "kw": [
+    "wings"
+   ],
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "allEnemies",
+      "n": 2
+     }
+    ],
+    "burn": [
+     {
+      "do": "damage",
+      "to": "enemyHero",
+      "n": 4
+     }
+    ]
+   },
+   "flavor": "Одно перо освещает целую кузню.",
+   "art": "ku_zharptica"
+  },
+  {
+   "id": "nv_ogonek",
+   "name": "Болотный огонёк",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 1,
+   "fx": {
+    "death": [
+     {
+      "do": "damage",
+      "to": "randomEnemy",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Зовёт туда, где нет тропы.",
+   "art": "nv_ogonek"
+  },
+  {
+   "id": "nv_voron",
+   "name": "Ворон забвения",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 1,
+   "kw": [
+    "wings"
+   ],
+   "flavor": "Склёвывает буквы со страниц.",
+   "art": "nv_voron"
+  },
+  {
+   "id": "nv_kikimora",
+   "name": "Кикимора",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 3,
+   "kw": [
+    "venom"
+   ],
+   "flavor": "Прядёт по ночам. Нитки липкие.",
+   "art": "nv_kikimora"
+  },
+  {
+   "id": "nv_upyr",
+   "name": "Упырь",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 3,
+   "hp": 3,
+   "kw": [
+    "drain"
+   ],
+   "flavor": "Пьёт память, а потом уже кровь.",
+   "art": "nv_upyr"
+  },
+  {
+   "id": "nv_mogilshchik",
+   "name": "Могильщик",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 3,
+   "rarity": 2,
+   "atk": 2,
+   "hp": 3,
+   "fx": {
+    "death": [
+     {
+      "do": "summon",
+      "to": "here",
+      "card": "nv_ten",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Копает неглубоко. Чтобы легче вылезать.",
+   "art": "nv_mogilshchik"
+  },
+  {
+   "id": "nv_ratnik",
+   "name": "Костяной ратник",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 4,
+   "rarity": 1,
+   "atk": 3,
+   "hp": 3,
+   "fx": {
+    "death": [
+     {
+      "do": "summon",
+      "card": "nv_ten",
+      "n": 2
+     }
+    ]
+   },
+   "flavor": "Служил князю. Служит и теперь.",
+   "art": "nv_ratnik"
+  },
+  {
+   "id": "nv_shepot",
+   "name": "Шёпот из Нави",
+   "type": "spell",
+   "faction": "nav",
+   "cost": 1,
+   "rarity": 1,
+   "target": "enemy",
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "target",
+      "n": 1
+     },
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Ты слышал? Нет? А оно тебя слышало.",
+   "art": "nv_shepot"
+  },
+  {
+   "id": "nv_zhatva",
+   "name": "Жатва",
+   "type": "spell",
+   "faction": "nav",
+   "cost": 3,
+   "rarity": 2,
+   "target": "any",
+   "fx": {
+    "play": [
+     {
+      "do": "destroy",
+      "to": "target"
+     },
+     {
+      "do": "draw",
+      "n": 1
+     },
+     {
+      "do": "damage",
+      "to": "myHero",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Навь берёт плату вперёд.",
+   "art": "nv_zhatva"
+  },
+  {
+   "id": "nv_kurgan",
+   "name": "Курган",
+   "type": "relic",
+   "faction": "nav",
+   "cost": 3,
+   "rarity": 2,
+   "fx": {
+    "dawn": [
+     {
+      "do": "summon",
+      "to": "here",
+      "card": "nv_ten",
+      "n": 1
+     }
+    ]
+   },
+   "dur": 2,
+   "flavor": "Под ним спит дружина. Не крепко.",
+   "art": "nv_kurgan"
+  },
+  {
+   "id": "nv_lihomanka",
+   "name": "Лихоманка",
+   "type": "spell",
+   "faction": "nav",
+   "cost": 2,
+   "rarity": 1,
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "allEnemies",
+      "n": 1
+     },
+     {
+      "do": "damage",
+      "to": "enemyHero",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Знобит всех, кроме неё самой.",
+   "art": "nv_lihomanka"
+  },
+  {
+   "id": "nv_vedma",
+   "name": "Болотная ведьма",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 4,
+   "rarity": 2,
+   "atk": 3,
+   "hp": 4,
+   "target": "enemy",
+   "fx": {
+    "play": [
+     {
+      "do": "silence",
+      "to": "target"
+     }
+    ]
+   },
+   "flavor": "Одно слово — и ты всё забыл.",
+   "art": "nv_vedma"
+  },
+  {
+   "id": "nv_volkolak",
+   "name": "Волколак",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 5,
+   "rarity": 2,
+   "atk": 5,
+   "hp": 4,
+   "kw": [
+    "rush"
+   ],
+   "flavor": "Днём пастух. Ночью — не пастух.",
+   "art": "nv_volkolak"
+  },
+  {
+   "id": "nv_zov",
+   "name": "Зов с того берега",
+   "type": "spell",
+   "faction": "nav",
+   "cost": 4,
+   "rarity": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "summon",
+      "card": "nv_ten",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Кто-то ответил.",
+   "art": "nv_zov"
+  },
+  {
+   "id": "nv_leshiy",
+   "name": "Леший",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 6,
+   "rarity": 2,
+   "atk": 4,
+   "hp": 7,
+   "kw": [
+    "guard",
+    "regen"
+   ],
+   "flavor": "Водит кругами, пока не забудешь, откуда шёл.",
+   "art": "nv_leshiy"
+  },
+  {
+   "id": "nv_yad",
+   "name": "Яд гадюки",
+   "type": "spell",
+   "faction": "nav",
+   "cost": 1,
+   "rarity": 1,
+   "target": "ally",
+   "fx": {
+    "play": [
+     {
+      "do": "kw",
+      "to": "target",
+      "add": "venom"
+     }
+    ]
+   },
+   "flavor": "Одной капли хватит.",
+   "art": "nv_yad"
+  },
+  {
+   "id": "nv_morok",
+   "name": "Морок",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 3,
+   "kw": [
+    "wings"
+   ],
+   "flavor": "Видишь его? Это не он.",
+   "art": "nv_morok"
+  },
+  {
+   "id": "nv_tma",
+   "name": "Тьма из Нави",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 7,
+   "rarity": 4,
+   "atk": 7,
+   "hp": 7,
+   "kw": [
+    "drain"
+   ],
+   "fx": {
+    "play": [
+     {
+      "do": "destroy",
+      "to": "opposite"
+     }
+    ]
+   },
+   "flavor": "Она не злая. Она просто забывает.",
+   "art": "nv_tma"
+  },
+  {
+   "id": "nv_ten",
+   "name": "Тень",
+   "type": "unit",
+   "faction": "nav",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 1,
+   "flavor": "Чья-то. Уже ничья.",
+   "art": "nv_ten",
+   "token": true
+  },
+  {
+   "id": "ne_strannik",
+   "name": "Странник с посохом",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 1,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 2,
+   "flavor": "Идёт туда, где ещё не написано.",
+   "art": "ne_strannik"
+  },
+  {
+   "id": "ne_naemnik",
+   "name": "Наёмник из Аэрин-Града",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 3,
+   "flavor": "Плату вперёд, клятву потом.",
+   "art": "ne_naemnik"
+  },
+  {
+   "id": "ne_korobeynik",
+   "name": "Коробейник",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 2,
+   "rarity": 1,
+   "atk": 1,
+   "hp": 2,
+   "fx": {
+    "play": [
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Ленты, бусы, свежие сплетни.",
+   "art": "ne_korobeynik"
+  },
+  {
+   "id": "ne_strelok",
+   "name": "Стрелок с башни",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 2,
+   "hp": 3,
+   "kw": [
+    "ranged"
+   ],
+   "flavor": "С башни видно всё. Даже тебя.",
+   "art": "ne_strelok"
+  },
+  {
+   "id": "ne_vepr",
+   "name": "Вепрь",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 3,
+   "rarity": 1,
+   "atk": 3,
+   "hp": 2,
+   "kw": [
+    "rush"
+   ],
+   "flavor": "Дорогу не уступает никому.",
+   "art": "ne_vepr"
+  },
+  {
+   "id": "ne_tur",
+   "name": "Тур",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 5,
+   "rarity": 1,
+   "atk": 5,
+   "hp": 6,
+   "flavor": "Последний в лесу. И самый упрямый.",
+   "art": "ne_tur"
+  },
+  {
+   "id": "ne_yarema",
+   "name": "Сказитель Ярема",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 4,
+   "rarity": 3,
+   "atk": 2,
+   "hp": 5,
+   "fx": {
+    "dawn": [
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Каждый вечер — новая строка.",
+   "art": "ne_yarema"
+  },
+  {
+   "id": "ne_volhv",
+   "name": "Волхв",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 3,
+   "rarity": 2,
+   "atk": 2,
+   "hp": 2,
+   "target": "any",
+   "fx": {
+    "play": [
+     {
+      "do": "heal",
+      "to": "target",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Знает травы, звёзды и цену.",
+   "art": "ne_volhv"
+  },
+  {
+   "id": "ne_stranica",
+   "name": "Чистая страница",
+   "type": "spell",
+   "faction": "neutral",
+   "cost": 1,
+   "rarity": 1,
+   "fx": {
+    "play": [
+     {
+      "do": "draw",
+      "n": 1
+     },
+     {
+      "do": "spark",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Пиши, пока не забыли.",
+   "art": "ne_stranica"
+  },
+  {
+   "id": "ne_otvar",
+   "name": "Целебный отвар",
+   "type": "spell",
+   "faction": "neutral",
+   "cost": 1,
+   "rarity": 1,
+   "target": "any",
+   "fx": {
+    "play": [
+     {
+      "do": "heal",
+      "to": "target",
+      "n": 4
+     }
+    ]
+   },
+   "flavor": "Горько. Значит, помогает.",
+   "art": "ne_otvar"
+  },
+  {
+   "id": "ne_vityaz",
+   "name": "Витязь на распутье",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 6,
+   "rarity": 2,
+   "atk": 6,
+   "hp": 6,
+   "kw": [
+    "ward"
+   ],
+   "flavor": "Направо пойдёшь — в летопись попадёшь.",
+   "art": "ne_vityaz"
+  },
+  {
+   "id": "ne_trehglavy",
+   "name": "Трёхглавый змей с Калинова моста",
+   "type": "unit",
+   "faction": "neutral",
+   "cost": 7,
+   "rarity": 4,
+   "atk": 7,
+   "hp": 6,
+   "kw": [
+    "wings"
+   ],
+   "fx": {
+    "play": [
+     {
+      "do": "damage",
+      "to": "randomEnemy",
+      "n": 3
+     },
+     {
+      "do": "damage",
+      "to": "randomEnemy",
+      "n": 3
+     }
+    ]
+   },
+   "flavor": "Три головы — три мнения.",
+   "art": "ne_trehglavy"
+  },
+  {
+   "id": "ne_ugolek",
+   "name": "Уголёк",
+   "type": "spell",
+   "faction": "neutral",
+   "cost": 0,
+   "rarity": 1,
+   "fx": {
+    "play": [
+     {
+      "do": "spark",
+      "n": 1
+     }
+    ]
+   },
+   "flavor": "Тлеет — и ладно.",
+   "art": "ne_ugolek",
+   "token": true
+  }
+ ]
+}
