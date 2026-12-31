@@ -1,11 +1,11 @@
 {
- "notes": "Музыка начинается сразу при запуске, без касания.",
+ "notes": "Искры теперь видно, в первый ход есть чем сыграть, игра предупреждает о замене существа.",
  "web": {
-  "v": 3,
+  "v": 4,
   "minApk": 1,
-  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/web-3.zip",
-  "sha256": "6ebd77cf66fef7ab6d987a80aa8700c531af4db76ec20aede0c30e48bb0d5a5a",
-  "size": 1815945
+  "url": "https://raw.githubusercontent.com/vitalya2078-cloud/stranno_no_fact/claude/intelligent-cori-2egma2/game/dist/web-4.zip",
+  "sha256": "89315ec5cbac6e2e259647cfad410405d1ff7097ab3606e9435778da1b3eb32a",
+  "size": 1817160
  },
  "apk": {
   "code": 1,

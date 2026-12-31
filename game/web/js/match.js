@@ -25,7 +25,8 @@ export class Match {
       if (!this.v || m.begin) { this.v = m.view; this.ended = false; this.render(); if (m.begin) await this.intro(); }
       else { if (this.q.length < 4 && !document.hidden) { await this.animate(m.ev || []); await Promise.all(this.tail); } this.tail = []; this.v = m.view; }
       if (this.dead) return; this.render(); if (this.v.over && !this.ended) { this.ended = true; await sleep(500); this.finish(); } }
-    this.busy = false; if (this.dead) return; this.render(); if (this.hint && !this.v.over) { const c = this.db.cards[this.hint]; this.hint = null; store.set("hint.relic", true); this.relicHint(c); } }
+    this.busy = false; if (this.dead) return; this.render(); if (this.hint && !this.v.over) { const c = this.db.cards[this.hint]; this.hint = null; store.set("hint.relic", true); this.relicHint(c); }
+    else if (this.free && !store.get("hint.spark", false)) { store.set("hint.spark", true); this.sparkHint(); } }
 
   get me() { return this.v.you; }
   get myTurn() { return this.v.active === this.me && !this.v.over && this.v.players[this.me].alive; }
@@ -47,7 +48,7 @@ export class Match {
     morph(this.$(".foe .hero"), this.hero(t));
     morph(this.$(".hinfo"), `<b>${esc(foe.name)}${foe.away ? " · нет связи" : ""}</b><small>${esc(this.db.heroes[foe.hero].name)}</small><div class="cnt"><span title="Искры"><i class="dia"></i>${foe.sparks}</span><span title="Карт в руке"><i class="bk"></i>${foe.handN}</span><span title="Карт в колоде"><i class="bk pile"></i>${foe.deck}</span></div>`);
     morph(this.$(".foe-l"), this.lanes(t)); morph(this.$(".my-l"), this.lanes(this.me)); morph(this.$(".me .hero"), this.hero(this.me));
-    morph(this.$(".sparks"), Array.from({ length: this.db.rules.bank }, (_, i) => `<i class="spark${i < me.sparks ? " on" : ""}"></i>`).join("") + `<b>${me.sparks}</b>`);
+    morph(this.$(".sparks"), "<em>Искры</em>" + Array.from({ length: this.db.rules.bank }, (_, i) => `<i class="spark${i < me.sparks ? " on" : ""}"></i>`).join("") + `<b>${me.sparks}</b><small>из ${this.db.rules.bank}</small>`);
     const pw = this.$(".power"); pw.innerHTML = `<b>${esc(H.power.name)}</b><small><i class="dia"></i>${H.power.cost}</small>`; pw.className = "power" + (me.power ? " used" : this.myTurn && me.sparks >= H.power.cost ? " can" : "") + (this.sel?.power ? " sel" : "");
     this.$(".fire").classList.toggle("can", this.myTurn && !me.burned && me.hand.length > 0);
     const e = this.$(".end"); e.textContent = v.over ? "Конец" : this.myTurn ? "Закончить ход" : "Ход врага"; if (!this.myTurn && !v.over && foe.team !== v.players[v.active].team) e.textContent = "Ждём"; e.classList.toggle("can", this.myTurn); e.classList.toggle("glow", this.myTurn && !this.anyMove());
@@ -69,16 +70,16 @@ export class Match {
 
   // ---- выбор и подсветка
   card(u) { const c = this.v.players[this.me].hand.find((x) => x.u === u); return c && this.db.cards[c.id]; }
-  marks() { $$(".ok,.aim", this.el).forEach((x) => x.classList.remove("ok", "aim")); this.el.classList.remove("choosing"); this.tip();
+  marks() { $$(".ok,.aim", this.el).forEach((x) => x.classList.remove("ok", "aim", "busy")); this.el.classList.remove("choosing"); this.tip();
     const s = this.sel; if (!s || !this.myTurn) return;
     const c = s.power ? null : this.card(s.u), tk = s.power ? this.db.heroes[this.v.players[this.me].hero].power.target : c?.target;
-    if (c && c.type !== "spell" && s.lane === undefined) { $$(".my-l .lane", this.el).forEach((x) => x.classList.add("ok")); this.el.classList.add("choosing"); return; }
+    if (c && c.type !== "spell" && s.lane === undefined) { $$(".my-l .lane", this.el).forEach((x, l) => { x.classList.add("ok"); const n = this.v.players[this.me].lanes[l]; x.classList.toggle("busy", !!(c.type === "unit" ? n.unit : n.relic)); }); this.el.classList.add("choosing"); return; }
     if (tk) { for (const t of this.targets()) { const e = t.h !== undefined ? this.$(`.face[data-h="${t.h}"]`)?.parentElement : this.$(`.unit[data-u="${t.u}"]`); e?.classList.add("aim"); } this.el.classList.add("choosing"); } }
   targets() { const s = this.sel, H = this.db.heroes[this.v.players[this.me].hero]; const c = s.power ? null : this.card(s.u); const tk = s.power ? H.power.target : c?.target; if (!tk) return [];
     const old = s.lane !== undefined ? this.v.players[this.me].lanes[s.lane].unit?.u : null; return legalTargets(this.db, this.v, this.me, tk).filter((t) => t.u === undefined || t.u !== old); }
   tip() { const t = this.$(".tip"), s = this.sel; let h = "";
     if (s?.power) { const p = this.db.heroes[this.v.players[this.me].hero].power; h = `<b>${esc(p.name)}</b> ${esc(fxText(p.fx, this.db, p.target))} <u>Выбери цель</u>`; }
-    else if (s) { const c = this.card(s.u); if (c) { const need = c.type !== "spell" && s.lane === undefined ? (c.cost > this.v.players[this.me].sparks ? "Не хватает искр — можно сжечь" : "Выбери тропу") : c.target ? "Выбери цель" : "Нажми на поле, чтобы сыграть"; h = `<u>${need}</u>`; } }
+    else if (s) { const c = this.card(s.u); if (c) { const need = c.type !== "spell" && s.lane === undefined ? (c.cost > this.v.players[this.me].sparks ? `Нужно искр: ${c.cost}, у тебя ${this.v.players[this.me].sparks}` : "Выбери тропу") : c.target ? "Выбери цель" : "Нажми на поле, чтобы сыграть"; h = `<u>${need}</u>`; } }
     t.innerHTML = h; t.classList.toggle("on", !!h); }
   select(s) { this.sel = s; $$(".inhand", this.el).forEach((e) => e.classList.toggle("sel", +e.dataset.card === s?.u)); this.$(".power").classList.toggle("sel", !!s?.power); this.marks(); if (s) snd("pick"); }
   act(a) { if (!this.free) return; this.sel = null; this.wait = true; setTimeout(() => { this.wait = null; if (!this.busy && !this.dead) this.hand(); }, 2500); this.send({ t: "act", a }); }
@@ -86,10 +87,15 @@ export class Match {
   commit(x = {}) { const s = this.sel; if (!s || !this.free) return; Object.assign(s, x);
     if (s.power) { if (s.target) this.act({ t: "power", target: s.target }); return; }
     const c = this.card(s.u), me = this.v.players[this.me]; if (!c) return this.select(null);
-    if (c.cost > me.sparks) { this.nope("Не хватает искр"); return this.select(null); }
+    if (c.cost > me.sparks) { this.poor(c.cost); return this.select(null); }
     if (c.type !== "spell" && s.lane === undefined) return this.marks();
     if (c.target && !s.target) { const t = this.targets(); if (t.length) return this.marks(); if (c.type === "spell") { this.nope("Нет подходящей цели"); return this.select(null); } }
-    this.act({ t: "play", u: s.u, lane: s.lane, target: s.target }); }
+    const old = c.type === "unit" && me.lanes[s.lane]?.unit, relic = c.type === "relic" && me.lanes[s.lane]?.relic, own = s.target?.u && me.lanes.some((l) => l.unit?.u === s.target.u) && c.fx?.play?.some((f) => f.do === "destroy" && f.to === "target");
+    const nm = (id) => `«${this.db.cards[id].name}»`, go = () => this.act({ t: "play", u: s.u, lane: s.lane, target: s.target });
+    if (!old && !relic && !own) return go();
+    ask(own ? `${nm(c.id)} уничтожит твоё же существо. Точно?` : `Тропа занята. ${nm(c.id)} встанет вместо ${nm((old || relic).id)}, и та карта пропадёт.`, own ? "Уничтожить" : "Заменить").then((ok) => { if (this.dead || this.sel !== s) return; if (ok && this.free) go(); else this.select(null); }); }
+  /** Не хватает искр: сказать сколько и показать где */
+  poor(n) { const have = this.v.players[this.me].sparks; this.nope(`Нужно искр: ${n}, у тебя ${have}`); const b = this.$(".sparks"); this.shake(b, 7); this.glow(b, 1.5); }
   nope(t) { toast(t); buzz(25); snd("nope"); }
   power() { if (!this.v) return; const me = this.v.players[this.me], H = this.db.heroes[me.hero], p = H.power;
     if (!this.free || me.power || me.sparks < p.cost) { modal(`<div class="pinfo">${art("hero_" + me.hero, "unit")}<h3>${esc(p.name)}</h3><p>${esc(fxText(p.fx, this.db, p.target))}</p><small>Стоит ${p.cost} искры, раз за ход.${me.power ? " Уже использовано." : ""}</small></div>`); return; }
@@ -134,6 +140,8 @@ export class Match {
   unitInfo(u) { for (const p of this.v.players) for (const l of p.lanes) if (l.unit?.u === u) { const x = l.unit; return { ...this.db.cards[x.id], _x: x }; } return null; }
   zoom(c) { if (!c) return; const x = c._x, n = []; if (x) { if (x.mute) n.push("Предано забвению: свойства и эффекты не действуют."); if (x.frozen) n.push("В Морозе: пропустит ближайший удар."); if (x.sleep) n.push("Только вышло на тропу, ударит со следующего хода."); n.push(`Сейчас: атака ${x.atk}, здоровье ${x.hp} из ${x.max}.`); } modal(zoomHtml(c, this.db, n.join(" ")), { cls: "z" }); }
 
+  /** Один раз, в первый свой ход */
+  sparkHint() { const R = this.db.rules; modal(`<div class="pinfo hint"><h3>Искры</h3><div class="sparks big">${'<i class="spark on"></i>'.repeat(3)}</div><p>Карты играют за искры. Цена написана на карте слева вверху, твой запас показан прямо над рукой.</p><p>Каждый ход приходит ещё ${R.income}, копить можно до ${R.bank}. Не хватает одной? Перетащи ненужную карту в огонь: раз за ход это даёт +1.</p><p>Карты с золотой каймой можно сыграть прямо сейчас.</p><button class="btn" data-close>Понятно</button></div>`); }
   /** Один раз, при первом артефакте на столе */
   relicHint(c) { modal(`<div class="pinfo hint"><h3>Это артефакт</h3>${this.relic(c, c.dur)}<p><b>${esc(c.name)}.</b> ${cardLines(c, this.db).map((l) => `${l.b ? `${esc(l.b)}${l.kw ? "" : "."} ` : ""}${esc(l.t)}`).join(" ")}</p><p>Артефакт лежит на тропе рядом с существом и места у него не занимает. Внизу подписано, сколько ходов он ещё продержится.</p><small>Удержи палец на любой карте, чтобы прочитать её.</small><button class="btn" data-close>Понятно</button></div>`); }
 
@@ -190,7 +198,7 @@ export class Match {
   softSwap() { this.top = this.topSeat(); morph(this.$(".foe .hero"), this.hero(this.top)); morph(this.$(".foe-l"), this.lanes(this.top)); for (const q of [".foe .hero", ".foe-l"]) this.anim(this.$(q), [{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: SOFT }); }
   async banner(t) { const b = document.createElement("div"); b.className = "banner"; b.innerHTML = `<span>${esc(t)}</span>`; this.el.append(b); await this.anim(b, [{ opacity: 0, transform: "scale(.94,.5)" }, { opacity: 1, transform: "none", offset: 0.28 }, { opacity: 1, transform: "none", offset: 0.74 }, { opacity: 0, transform: "scale(1.02,.8)" }], { duration: 1050, easing: SWAY }); b.remove(); }
   async intro() { const v = this.v, a = v.players[this.me], f = v.players[foeOf(v, this.me)], d = document.createElement("div"); d.className = "intro"; const side = (x) => `<div class="f-${esc(this.db.heroes[x.hero].faction)}">${art("hero_" + x.hero)}<b>${esc(x.name)}</b><small>${esc(this.db.heroes[x.hero].name)}</small></div>`;
-    d.innerHTML = `${side(f)}<span>против</span>${side(a)}<p>${v.active === this.me ? "Ты ходишь первым" : `Первым ходит ${esc(v.players[v.active].name)}`}</p>`; this.el.append(d); await sleep(still() ? 900 : 1700); await this.anim(d, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.05)" }], { duration: 480, easing: SWAY }); d.remove(); }
+    d.innerHTML = `${side(f)}<span>против</span>${side(a)}<p>${v.active === this.me ? `Ты ходишь первым. У соперника +${this.db.rules.late} здоровья` : `Первым ходит ${esc(v.players[v.active].name)}. У тебя за это +${this.db.rules.late} здоровья`}</p>`; this.el.append(d); await sleep(still() ? 900 : 1700); await this.anim(d, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.05)" }], { duration: 480, easing: SWAY }); d.remove(); }
   finish() { const v = this.v, w = v.over.team, win = w !== null && w === v.players[this.me].team, names = v.players.filter((x) => x.team === w).map((x) => x.name).join(" и ");
     const st = store.get("stat", { w: 0, l: 0 }); if (win) st.w++; else st.l++; store.set("stat", st); snd(win ? "win" : "lose");
     const m = modal(`<div class="result ${win ? "win" : ""}">${art("hero_" + v.players[this.me].hero)}<h2>${win ? "Победа" : w === null ? "Ничья" : "Поражение"}</h2><p>${win ? "Твоя глава вписана в Летопись." : w === null ? "Обе главы оборвались на одной строке." : `Главу дописывает ${esc(names)}.`}</p>${this.again ? `<button class="btn" data-again>К столу</button>` : `<p class="muted">Хост может начать новую партию</p>`}<button class="btn ghost" data-exit>В меню</button></div>`, { sticky: true });

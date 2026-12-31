@@ -9,7 +9,7 @@ const T = [U("v", 2, 3), U("wall", 0, 5, ["guard"]), U("fly", 2, 2, ["wings"]), 
   { id: "bolt", name: "bolt", type: "spell", faction: "neutral", cost: 1, rarity: 1, target: "enemyOrHero", fx: { play: [{ do: "damage", n: 3, to: "target" }] } }, { id: "ice", name: "ice", type: "spell", faction: "neutral", cost: 0, rarity: 1, target: "enemy", fx: { play: [{ do: "freeze", to: "target" }] } },
   { id: "flag", name: "flag", type: "relic", faction: "neutral", cost: 0, rarity: 1, dur: 2, aura: { atk: 2, hp: 1 } }, { id: "ne_ugolek", name: "у", type: "spell", faction: "neutral", cost: 0, rarity: 1, token: true, fx: { play: [{ do: "spark", n: 1 }] } }];
 const hero = { id: "h", name: "h", faction: "neutral", power: { name: "p", cost: 2, target: "enemyOrHero", fx: [{ do: "damage", n: 1, to: "target" }] } };
-const db = makeDb({ cards: T, heroes: [hero], factions: {} });
+const db = makeDb({ cards: T, heroes: [hero], factions: {}, rules: { late: 0 } }); // механика проверяется при равном здоровье
 function game(n = 2, mode = "duel") { // активен игрок 0, руки пустые
   const s = newGame(db, Array.from({ length: n }, (_, i) => ({ id: "p" + i, name: "P" + i, hero: "h", deck: Array(24).fill("v") })), mode, 5).state;
   s.active = 0; s.first = 0; s.players.forEach((p) => { p.hand = []; p.sparks = 7; }); return s; }
@@ -45,5 +45,9 @@ test("колоды: размер, копии, чужая фракция, ток�
 test("случайные партии всех режимов доигрываются без нарушений", () => { const H = Object.keys(real.heroes); let r = 7; const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
   for (let g = 0; g < 160; g++) { const [mode, n] = [["duel", 2], ["ring", 3], ["ring", 4], ["teams", 4]][g % 4]; const s = newGame(real, Array.from({ length: n }, (_, i) => ({ id: i, name: "" + i, hero: H[(g + i) % 4], deck: autoDeck(real, H[(g + i) % 4], rand) })), mode, g).state; let k = 0;
     while (!s.over) { assert.ok(++k < 3000, "партия не кончается"); const o = options(real, s, s.active); const a = o.length && rand() < 0.8 ? o[Math.floor(rand() * o.length)] : { t: "end" }; const e = act(real, s, s.active, a); assert.equal(e.error, undefined, JSON.stringify(a) + e.error);
-      for (const p of s.players) { assert.ok(p.hand.length <= 8 && p.sparks >= 0 && p.sparks <= 7 && p.hp <= 25); for (const l of p.lanes) assert.ok(!l.unit || (l.unit.hp > 0 && l.unit.hp <= l.unit.max)); } if (!s.over) assert.ok(s.players[s.active].alive); } } });
+      for (const p of s.players) { assert.ok(p.hand.length <= 8 && p.sparks >= 0 && p.sparks <= 7 && p.hp <= p.max); for (const l of p.lanes) assert.ok(!l.unit || (l.unit.hp > 0 && l.unit.hp <= l.unit.max)); } if (!s.over) assert.ok(s.players[s.active].alive); } } });
 test("бот делает только разрешённые ходы", () => { const H = Object.keys(real.heroes); const s = newGame(real, [0, 1].map((i) => ({ id: i, name: "" + i, hero: H[i], deck: autoDeck(real, H[i]) })), "duel", 3).state; let k = 0; while (!s.over && k++ < 400) assert.equal(act(real, s, s.active, botMove(real, s, s.active)).error, undefined); assert.ok(s.over); });
+
+test("старт: есть чем сыграть в первый ход, ходящие позже крепче", async () => { const { autoDeck } = await import("../web/js/ai.js"), { newGame: ng, RULES: R } = await import("../web/js/engine.js");
+  for (let i = 0; i < 300; i++) { const hs = Object.keys(real.heroes), s = ng(real, [0, 1].map((k) => { const h = hs[(i + k) % 4]; return { id: k, name: "И" + k, hero: h, deck: autoDeck(real, h) }; }), "duel", i * 7919).state, f = s.players[s.first], o = s.players[1 - s.first];
+    assert.equal(f.sparks, R.income1); assert.ok(f.hand.some((c) => real.cards[c.id].type === "unit" && real.cards[c.id].cost <= f.sparks)); assert.equal(f.hp, R.hp); assert.equal(o.hp, R.hp + R.late); assert.equal(o.max, o.hp); assert.equal(f.hand.length + f.deck.length, R.deck); } });

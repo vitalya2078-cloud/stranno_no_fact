@@ -14,8 +14,8 @@ export const buzz = (ms) => { if (store.get("buzz", true)) native.vibrate(ms); }
 /** Окно поверх экрана. Возвращает close(). */
 export function modal(html, { cls = "", onClose, sticky = false } = {}) {
   const w = document.createElement("div"); w.className = "modal " + cls; w.innerHTML = `<div class="modal-in">${html}</div>`; $("#over").append(w);
-  const close = () => { if (!w.isConnected || w.classList.contains("out")) return; w.classList.add("out"); setTimeout(() => w.remove(), still() ? 0 : 200); onClose?.(); }; w.close = close; w.sticky = sticky;
-  w.addEventListener("click", (e) => { if (e.target.closest("[data-close]") || (!sticky && !e.target.closest(".modal-in"))) close(); });
+  const close = () => { if (!w.isConnected || w.classList.contains("out")) return; w.classList.add("out"); setTimeout(() => w.remove(), still() ? 0 : 200); onClose?.(); }; w.close = close; w.sticky = sticky; const born = Date.now();
+  w.addEventListener("click", (e) => { if (e.target.closest("[data-close]") || (!sticky && Date.now() - born > 350 && !e.target.closest(".modal-in"))) close(); });
   return Object.assign(close, { el: w });
 }
 export const topModal = () => $$("#over > .modal:not(.out)").pop();

@@ -1,6 +1,6 @@
 // Движок правил. Чистая логика без DOM и сети: работает на телефоне-хосте, в тестах и у бота.
 // Всё содержание (карты, герои) приходит данными — см. content/*.json.
-export const RULES = { hp: 25, deck: 30, copies: 2, hand0: 4, handMax: 8, draw: 2, income: 3, bank: 7, lanes: 3, burnGain: 1, extra: 0, income1: 1, coin: "ne_ugolek" };
+export const RULES = { hp: 25, deck: 30, copies: 2, hand0: 4, handMax: 8, draw: 2, income: 3, bank: 7, lanes: 3, burnGain: 1, extra: 0, income1: 2, draw1: 1, low: 2, late: 5, coin: "ne_ugolek" };
 
 export function makeDb(content) {
   const cards = {}, heroes = {};
@@ -44,11 +44,15 @@ export function newGame(db, seats, mode, seed) {
       burned: 0, power: false, fatigue: 0, alive: true, grave: [] };
     s.players.push(pl);
     for (let k = 0; k < R.hand0; k++) pl.hand.push({ u: s.uid++, id: pl.deck.pop() });
+    // на старте всегда есть что сыграть: если дешёвых существ нет, меняем самую дорогую карту на такое из колоды
+    const low = (id) => db.cards[id].type === "unit" && db.cards[id].cost <= R.low;
+    if (!pl.hand.some((c) => low(c.id))) { const j = pl.deck.findIndex(low); if (j >= 0) { const h = pl.hand.reduce((a, c) => (db.cards[c.id].cost > db.cards[a.id].cost ? c : a)); [h.id, pl.deck[j]] = [pl.deck[j], h.id]; } }
   });
   s.first = Math.floor(rnd(s) * seats.length);
   // кто ходит не первым, получает лишнюю карту и жетон «Уголёк»; в круге третий и четвёртый — ещё по карте
   for (let k = 1; k < seats.length; k++) { const p = s.players[(s.first + k) % seats.length];
     for (let x = 0; x < R.extra + (k > 1 ? 1 : 0); x++) p.hand.push({ u: s.uid++, id: p.deck.pop() });
+    p.hp = p.max = R.hp + R.late; // ходит позже — чуть крепче
     if (db.cards[R.coin]) p.hand.push({ u: s.uid++, id: R.coin }); }
   s.active = s.first;
   const ev = [];
@@ -229,7 +233,7 @@ function startTurn(db, s, ev, first = false) {
   pl.sparks = Math.min(db.rules.bank, pl.sparks + (first ? db.rules.income1 : db.rules.income));
   ev.push({ e: "turn", p, round: s.round, sparks: pl.sparks });
   for (const [l, x] of pl.lanes.entries()) if (x.unit) { x.unit.sleep = false; if (hasKw(db, s, p, l, "regen") && x.unit.hp < x.unit.max) { const n = x.unit.max - x.unit.hp; x.unit.hp = x.unit.max; ev.push({ e: "heal", u: x.unit.u, n, hp: x.unit.hp }); } }
-  drawCards(db, s, ev, p, first ? 1 : db.rules.draw); sweep(db, s, ev); // самый первый ход — с одной картой
+  drawCards(db, s, ev, p, first ? db.rules.draw1 : db.rules.draw); sweep(db, s, ev); // самый первый ход — с одной картой
   if (pl.alive && !s.over) fireAll(db, s, ev, p, "dawn");
   pl.lanes.forEach((x, l) => { if (x.relic?.dur && --x.relic.dur <= 0) { x.relic = null; ev.push({ e: "shatter", p, l }); } });
 }
